@@ -1,3 +1,11 @@
+# Cloud Core Media Player 1.2.6 Preview 1
+
+**Windows x64** · Publisher: CloudCoreSoft
+
+CC Player now checks GitHub for updates from **About CC Player**. Choose whether to include pre-releases, check for a newer version and download the installer with progress and cancellation. CC Player checks the GitHub SHA-256 digest, file size, product, publisher metadata and installer version before offering **Install update**.
+
+For 1.2.5 and older, save your playlist, close the player and run the new **Setup.exe** manually once. From 1.2.6 onward, use **Check for updates** in About. Installing closes the player and opens the normal Windows setup flow. The installer is unsigned. Windows 11 and clean installs with and without .NET Desktop Runtime 10 still need verification.
+
 # Cloud Core Media Player 1.2.5
 
 **Windows 10 x64 development build** · Publisher: CloudCoreSoft

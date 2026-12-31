@@ -19,6 +19,7 @@
     <InternalsVisibleTo Include="Smoke" />
     <EmbeddedResource Include="Library\MediaFormats.txt" LogicalName="CloudCoreMediaPlayer.MediaFormats.txt" />
     <AssemblyMetadata Include="Website" Value="$(ProductWebsite)" />
+    <AssemblyMetadata Include="IncludePreviewUpdates" Value="$(IncludePreviewUpdates)" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <Resource Include="Assets\Player.ico" />

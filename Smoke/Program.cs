@@ -35,8 +35,19 @@ internal static partial class Program
             ShowActivated = false, ShowInTaskbar = false, Title = "CC Player playback test" };
         try
         {
+            if (args is ["--verify-update-feed", var expectedVersion])
+            {
+                Task.Run(() => VerifyUpdateFeed(Version.Parse(expectedVersion))).GetAwaiter().GetResult();
+                return 0;
+            }
+            if (args is ["--verify-update-file", var setup])
+            {
+                TestUpdateDialog(setup);
+                return 0;
+            }
             LibraryTests.Run(dir);
             Console.WriteLine("PASS playlist and SQLite tests");
+            Task.Run(() => TestUpdates(dir)).GetAwaiter().GetResult();
             MediaSamples.Create(dir);
             window.Show();
             WaitFor(() => screen.Handle != 0);

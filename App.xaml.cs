@@ -59,6 +59,9 @@ public partial class App : Application
                         label.ActualWidth < 100 || label.ActualHeight < 12 ||
                         FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).CompanyName != "CloudCoreSoft")
                         throw new InvalidOperationException("Publisher validation failed.");
+                    if (!info.UpdateButton.IsVisible || (string)info.UpdateButton.Content != "Check for updates" ||
+                        info.UpdateButton.ActualWidth < 120 || info.ReleaseLink.NavigateUri.AbsoluteUri != GitHubUpdates.Releases)
+                        throw new InvalidOperationException("About update controls are missing.");
                 }
                 var view = (FrameworkElement)window.Content;
                 var target = new RenderTargetBitmap((int)Math.Ceiling(view.ActualWidth), (int)Math.Ceiling(view.ActualHeight),

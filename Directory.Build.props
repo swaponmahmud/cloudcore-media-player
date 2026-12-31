@@ -8,7 +8,8 @@
     <ProductName>Cloud Core Media Player</ProductName>
     <Product>$(ProductName)</Product>
     <ProductWebsite>https://cloudcoresoft.com/</ProductWebsite>
-    <Version>1.2.5</Version>
+    <Version>1.2.6</Version>
+    <IncludePreviewUpdates>true</IncludePreviewUpdates>
     <VlcWindowsX64Enabled>true</VlcWindowsX64Enabled>
     <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
     <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>

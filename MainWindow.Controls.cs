@@ -146,7 +146,11 @@ public partial class MainWindow
         MaxButton.ToolTip = max ? "Restore" : "Maximize";
         Frame.Padding = new Thickness(max && !_fullscreen ? 7 : 0);
     }
-    private void ShowAbout(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
+    private void ShowAbout(object sender, RoutedEventArgs e)
+    {
+        if (new AboutWindow { Owner = this }.ShowDialog() == true)
+            Dispatcher.InvokeAsync(Close);
+    }
 
     private static void Add(ContextMenu menu, string title, Action action, bool selected = false)
     {

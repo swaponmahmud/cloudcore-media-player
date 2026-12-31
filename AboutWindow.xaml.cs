@@ -1,5 +1,8 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Navigation;
@@ -8,14 +11,28 @@ namespace CloudCoreMediaPlayer;
 
 public partial class AboutWindow : Window
 {
-    public AboutWindow()
+    private readonly GitHubUpdates _updates;
+    private readonly Version _installed;
+    private CancellationTokenSource? _operation;
+    private PlayerUpdate? _available;
+    private UpdateInstaller? _installer;
+    private bool _closed;
+
+    public AboutWindow() : this(GitHubUpdates.Shared) { }
+
+    internal AboutWindow(GitHubUpdates updates, Version? installed = null)
     {
+        _updates = updates;
         InitializeComponent();
         var assembly = typeof(AboutWindow).Assembly;
         ProductLabel.Text = assembly.GetCustomAttribute<AssemblyProductAttribute>()!.Product;
         Title = $"About {ProductLabel.Text}";
         PublisherLabel.Text = $"Publisher: {assembly.GetCustomAttribute<AssemblyCompanyAttribute>()!.Company}";
-        VersionLabel.Text = $"Version {assembly.GetName().Version!.ToString(3)}";
+        _installed = installed ?? assembly.GetName().Version!;
+        VersionLabel.Text = $"Version {_installed.ToString(3)}";
+        IncludePreviews.IsChecked = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Any(a => a.Key == "IncludePreviewUpdates" && a.Value == "true");
+        ResetUpdate();
         var website = assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "Website").Value!;
         WebsiteLink.NavigateUri = new Uri(website, UriKind.Absolute);
         WebsiteLabel.Text = website;
@@ -27,6 +44,126 @@ public partial class AboutWindow : Window
             new("↑  ↓", "Volume"),        new("Ctrl+L", "Playlist"),
             new("F", "Full screen"),      new("Ctrl+T", "Subtitles")
         };
+    }
+
+    private void ChannelChanged(object sender, RoutedEventArgs e) => ResetUpdate();
+
+    private void ResetUpdate()
+    {
+        _installer?.Dispose();
+        _installer = null;
+        _available = null;
+        UpdateButton.Content = "Check for updates";
+        UpdateStatus.Text = "Check GitHub for a newer version of CC Player.";
+        ReleaseLink.NavigateUri = new Uri(GitHubUpdates.Releases);
+    }
+
+    private async void UpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (_operation != null)
+        {
+            _operation.Cancel();
+            return;
+        }
+        if (_installer != null)
+        {
+            try
+            {
+                _installer.Start();
+                DialogResult = true;
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or UnauthorizedAccessException)
+            {
+                UpdateStatus.Text = "Setup did not start. Try again or download it from GitHub. Installing closes the player.";
+            }
+            return;
+        }
+
+        var release = _available;
+        using var operation = new CancellationTokenSource(release == null ? TimeSpan.FromSeconds(25) : TimeSpan.FromMinutes(15));
+        using var cancel = new CancellationTokenSource();
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(operation.Token, cancel.Token);
+        _operation = cancel;
+        IncludePreviews.IsEnabled = false;
+        UpdateButton.Content = "Cancel";
+        UpdateProgress.Value = 0;
+        UpdateProgress.IsIndeterminate = release == null;
+        UpdateProgress.Visibility = Visibility.Visible;
+        UpdateInstaller? pending = null;
+        try
+        {
+            if (release == null)
+            {
+                UpdateStatus.Text = "Checking GitHub for updates…";
+                bool previews = IncludePreviews.IsChecked == true;
+                var next = await _updates.CheckAsync(_installed, previews, linked.Token);
+                linked.Token.ThrowIfCancellationRequested();
+                _available = next;
+                if (next == null)
+                    UpdateStatus.Text = previews ? "Your version is up to date." : "No newer stable version is available.";
+                else
+                {
+                    ReleaseLink.NavigateUri = new Uri(next.Page);
+                    string label = next.IsPreview ? "pre-release" : "stable";
+                    UpdateStatus.Text = $"Version {next.Version} ({label}) is available. Download size is {next.Size / 1048576d:F1} MiB.";
+                }
+            }
+            else
+            {
+                UpdateStatus.Text = $"Downloading version {release.Version} from GitHub…";
+                var progress = new Progress<int>(percent =>
+                {
+                    if (_operation != cancel || cancel.IsCancellationRequested) return;
+                    UpdateProgress.Value = percent;
+                    UpdateStatus.Text = percent < 100 ? $"Downloading version {release.Version} from GitHub… {percent}%"
+                        : "Checking the SHA-256 checksum and installer details…";
+                });
+                pending = new UpdateInstaller();
+                await pending.PrepareAsync(_updates, release, progress, linked.Token);
+                linked.Token.ThrowIfCancellationRequested();
+                _installer = pending;
+                pending = null;
+                UpdateStatus.Text = $"Version {release.Version} passed the checksum check. Save your playlist first. Install update opens Windows Setup and closes CC Player.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatus.Text = cancel.IsCancellationRequested ? "Cancelled. No changes were made." : "The request timed out. Please retry.";
+        }
+        catch (HttpRequestException ex)
+        {
+            UpdateStatus.Text = ex.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests
+                ? "GitHub is limiting requests. Try again later or open the releases page."
+                : "Could not reach the GitHub release. Check your connection and try again.";
+        }
+        catch (InvalidDataException ex)
+        {
+            ResetUpdate();
+            UpdateStatus.Text = ex.Message;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            UpdateStatus.Text = "Could not save or verify the update. Check free space and permissions, then retry.";
+        }
+        finally
+        {
+            pending?.Dispose();
+            _operation = null;
+            if (!_closed)
+            {
+                UpdateProgress.Visibility = Visibility.Collapsed;
+                IncludePreviews.IsEnabled = true;
+                UpdateButton.Content = _installer != null ? "Install update" : _available != null ? "Download update" : "Check for updates";
+            }
+        }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _closed = true;
+        _operation?.Cancel();
+        _installer?.Dispose();
+        base.OnClosed(e);
     }
 
     private void OpenWebsite(object sender, RequestNavigateEventArgs e)
