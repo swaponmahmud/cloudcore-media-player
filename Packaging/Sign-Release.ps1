@@ -12,7 +12,7 @@ $cert = Get-Item -LiteralPath "Cert:\CurrentUser\My\$thumb"
 $publisher = ([xml](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\Directory.Build.props'))).Project.PropertyGroup.PublisherName
 if (!$cert.HasPrivateKey -or !$cert.Verify() -or
     $cert.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false) -cne $publisher -or
-    '1.3.6.1.5.5.7.3.3' -notin $cert.EnhancedKeyUsageList.ObjectId.Value) {
+    '1.3.6.1.5.5.7.3.3' -notin $cert.EnhancedKeyUsageList.ObjectId) {
     throw 'Choose a valid, trusted code signing certificate for the configured publisher.'
 }
 $tool = (Get-Command signtool.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source

@@ -3,10 +3,14 @@ param(
     [string] $OfflineFeed,
     [string[]] $Samples = @(),
     [switch] $PreviewOnly,
+    [switch] $RequireAuthenticode,
     [switch] $SkipIceValidation
 )
 
 $ErrorActionPreference = 'Stop'
+if ($RequireAuthenticode -and [string]::IsNullOrWhiteSpace($env:CC_PLAYER_SIGNING_THUMBPRINT)) {
+    throw 'Set CC_PLAYER_SIGNING_THUMBPRINT to a trusted publisher certificate before requesting an Authenticode build.'
+}
 $repo = $PSScriptRoot
 $parent = Split-Path -Parent $repo
 if ((Test-Path -LiteralPath (Join-Path $parent 'AGENTS.md')) -and

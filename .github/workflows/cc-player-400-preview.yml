@@ -1,0 +1,220 @@
+name: Sign build provenance and publish CC Player 4.0.0 Preview 1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cc-player-400-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: cc-player-400-preview
+  cancel-in-progress: false
+jobs:
+  package:
+    if: >-
+      github.repository == 'swaponmahmud/cloudcore-media-player' &&
+      github.actor == 'swaponmahmud' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.before == '4538ca11832ea5afc010f126c51fc91fc535c95b')
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      SOURCE: ${{ github.sha }}
+      TAG: cloud-core-media-player-v4.0.0-preview.1
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Fetch the exact reviewed source and validate the target
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = "https://github.com/$env:GITHUB_REPOSITORY.git"
+          git init --quiet
+          git -c core.autocrlf=false fetch --depth 1 "$url" "$env:SOURCE"
+          if ($LASTEXITCODE) { throw "Cannot fetch the source commit." }
+          git -c core.autocrlf=false checkout --quiet --detach FETCH_HEAD
+          if ($LASTEXITCODE -or (git rev-parse HEAD) -cne $env:SOURCE) { throw "Source mismatch." }
+          if ((git ls-remote --refs --tags "$url" "refs/tags/$env:TAG")) { throw "Tag already exists." }
+          if ($LASTEXITCODE) { throw "Cannot check tags." }
+          dotnet --list-sdks
+          dotnet --list-runtimes
+      - name: Build and verify the Windows application and installer
+        shell: pwsh
+        run: |
+          #Requires -Version 7.0
+          # Run from the root of a fresh, standalone Windows checkout using pwsh.
+          $ErrorActionPreference = 'Stop'
+          if (-not $IsWindows -or -not [Environment]::Is64BitProcess) { throw 'Use x64 Windows PowerShell 7.' }
+          Write-Host "Desktop interactive = $([Environment]::UserInteractive), session = $([Diagnostics.Process]::GetCurrentProcess().SessionId)"
+
+          $encoder = Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($encoder) { $env:CC_PLAYER_FFMPEG = $encoder.Source }
+          # Build.ps1 runs the Release smoke suite, IPC/UI tests, renders and full WiX checks.
+          & .\Build.ps1 | Tee-Object -Variable buildOutput | Out-Host
+          $results = @($buildOutput | Where-Object { $_ -is [string] -and $_.StartsWith('Player build directory ') })
+          if ($results.Count -ne 1) { throw 'Build did not report a unique output directory.' }
+          $build = $results[0].Substring('Player build directory '.Length)
+          foreach ($file in 'app\CloudCoreMediaPlayer.exe', 'Setup.exe') {
+              $info = (Get-Item -LiteralPath (Join-Path $build $file)).VersionInfo
+              if ($info.CompanyName -cne 'CloudCoreSoft' -or $info.ProductName -cne 'Cloud Core Media Player' -or
+                  $info.FileVersionRaw.ToString(3) -cne '4.0.0' -or $info.ProductVersionRaw.ToString(3) -cne '4.0.0') {
+                  throw "Unexpected product, publisher or version in $file."
+              }
+          }
+          $release = New-Item -ItemType Directory -Path .\release
+          $setup = Join-Path $release.FullName 'Setup.exe'
+          Copy-Item -LiteralPath (Join-Path $build 'Setup.exe') -Destination $setup
+          $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$setup.sha256", "$hash  Setup.exe" + [Environment]::NewLine, [Text.Encoding]::ASCII)
+          Write-Host "Verified CloudCoreSoft CC Player 4.0.0, Setup.exe SHA-256 $hash"
+          & .\Packaging\Build-Portable.ps1 -PublishDir (Join-Path $build 'app') -OutputDir $release.FullName
+          $portable = Join-Path $release.FullName 'CCPlayer-4.0.0-win-x64-portable.zip'
+          $unpacked = Join-Path $env:RUNNER_TEMP 'cc-player-portable'
+          [IO.Compression.ZipFile]::ExtractToDirectory($portable, $unpacked)
+          $portableApp = Join-Path $unpacked 'CloudCoreMediaPlayer.exe'
+          if ((Get-FileHash $portableApp).Hash -cne (Get-FileHash (Join-Path $build 'app\CloudCoreMediaPlayer.exe')).Hash) { throw 'Portable executable mismatch.' }
+          $png = Join-Path $unpacked 'about.png'
+          $process = Start-Process -FilePath $portableApp -ArgumentList ('--verify-about "' + $png + '"') -WindowStyle Hidden -PassThru
+          if (-not $process.WaitForExit(30000) -or $process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $png)) { throw 'Portable About validation failed.' }
+      - name: Exercise the About dialog and the public GitHub updater
+        shell: pwsh
+        run: |
+          $smoke = './Smoke/bin/Release/net10.0-windows/win-x64/Smoke.dll'
+          dotnet $smoke --verify-update-file ./release/Setup.exe
+          if ($LASTEXITCODE) { throw 'The About window failed to verify the new installer.' }
+      - name: Verify all five optional downloads in an isolated player profile
+        shell: pwsh
+        run: |
+          dotnet ./Smoke/bin/Release/net10.0-windows/win-x64/Smoke.dll --verify-components
+          if ($LASTEXITCODE) { throw 'Component download or integration failed.' }
+      - name: Verify previous public installer against the authenticated release metadata
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $previousTag = 'cloud-core-media-player-v3.0.1-preview.1'
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$previousTag" | ConvertFrom-Json
+          if ($LASTEXITCODE -or $release.tag_name -cne $previousTag -or $release.draft) { throw 'Cannot verify the previous release.' }
+          $asset = @($release.assets | Where-Object name -eq Setup.exe)
+          if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded') { throw 'Missing prior installer.' }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$previousTag/Setup.exe"
+          if ($asset[0].browser_download_url -cne $url) { throw 'Wrong previous release asset.' }
+          curl.exe -fsSL --retry 3 --retry-all-errors $url -o previous.exe
+          if ($LASTEXITCODE -or $asset[0].digest -ne ('sha256:' + (Get-FileHash previous.exe).Hash) -or (Get-Item previous.exe).VersionInfo.FileVersionRaw.ToString(3) -cne '3.0.1') { throw 'Previous release verification failed.' }
+      - name: Test the upgrade using the unmodified 1.2.6 About window
+        shell: pwsh
+        run: |
+          $smoke = 'Smoke/bin/Release/net10.0-windows/win-x64/Smoke.dll'
+          git -c core.autocrlf=false fetch --depth 1 "https://github.com/$env:GITHUB_REPOSITORY.git" '3b929f29728b2dd202d6d6548750df2f7bdf2f0a'
+          if ($LASTEXITCODE) { throw 'Cannot verify original 1.2.6 client.' }
+          $old = Join-Path $env:RUNNER_TEMP 'cc-player-126'
+          git -c core.autocrlf=false worktree add --detach $old '3b929f29728b2dd202d6d6548750df2f7bdf2f0a'
+          if ($LASTEXITCODE) { throw 'Cannot read original 1.2.6 client.' }
+          dotnet build (Join-Path $old 'Smoke/Smoke.csproj') -c Release
+          if ($LASTEXITCODE) { throw 'Failed to build the 1.2.6 update test.' }
+          dotnet (Join-Path $old $smoke) --verify-update-file ./release/Setup.exe
+          if ($LASTEXITCODE) { throw '1.2.6 About did not accept the new Setup.exe.' }
+      - name: Check that the previous 3.0.1 updater accepts Setup.exe
+        shell: pwsh
+        run: |
+          $client = Join-Path $env:RUNNER_TEMP 'cc-player-301'
+          $revision = '4538ca11832ea5afc010f126c51fc91fc535c95b'
+          git -c core.autocrlf=false fetch --depth 1 "https://github.com/$env:GITHUB_REPOSITORY.git" $revision
+          if ($LASTEXITCODE) { throw 'Unable to fetch 3.0.1.' }
+          git -c core.autocrlf=false worktree add --detach $client $revision
+          if ($LASTEXITCODE) { throw 'Unable to check out 3.0.1.' }
+          dotnet build (Join-Path $client 'Smoke/Smoke.csproj') -c Release
+          if ($LASTEXITCODE) { throw 'Failed to build 3.0.1 test.' }
+          dotnet (Join-Path $client 'Smoke/bin/Release/net10.0-windows/win-x64/Smoke.dll') --verify-update-file ./release/Setup.exe
+          if ($LASTEXITCODE) { throw '3.0.1 About did not accept the 4.0.0 installer.' }
+      - name: Attest the exact installer, portable player and checksum
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          create-storage-record: false
+          subject-path: |
+            release/Setup.exe
+            release/Setup.exe.sha256
+            release/CCPlayer-4.0.0-win-x64-portable.zip
+      - name: Verify the signed bundle against this workflow and source commit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          PROOF: ${{ steps.provenance.outputs.attestation-url }}
+        run: |
+          $bundle = './release/CCPlayer-4.0.0.sigstore.json'
+          Copy-Item -LiteralPath $env:BUNDLE -Destination $bundle
+          Write-Host "GitHub attestation $env:PROOF"
+          foreach ($file in 'Setup.exe','Setup.exe.sha256','CCPlayer-4.0.0-win-x64-portable.zip') {
+            gh attestation verify "./release/$file" --repo "$env:GITHUB_REPOSITORY" --bundle $bundle --source-digest "$env:SOURCE" --source-ref refs/heads/main --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/cc-player-400-preview.yml" --deny-self-hosted-runners
+            if ($LASTEXITCODE) { throw "Invalid signed provenance for $file." }
+            Write-Host "PASS verified signed provenance for $file at $env:SOURCE"
+          }
+      - name: Publish only the verified preview from main
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROOF: ${{ steps.provenance.outputs.attestation-url }}
+        run: |
+          $head = gh api "repos/$env:GITHUB_REPOSITORY/commits/main" --jq .sha
+          if ($LASTEXITCODE -or $head -cne $env:SOURCE) { throw 'Main changed during verification.' }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY.git"
+          if ((git ls-remote --refs --tags "$url" "refs/tags/$env:TAG")) { throw 'Tag already exists.' }
+          if ($LASTEXITCODE) { throw 'Cannot check tags.' }
+          $text = Get-Content -Raw -Encoding utf8 -LiteralPath ./RELEASE-NOTES.md
+          $notes = ($text -split '(?m)^# Cloud Core Media Player ',3)[1]
+          if (!$notes.StartsWith('4.0.0 Preview 1') -or !$notes.Contains('gh attestation verify')) { throw 'Wrong release notes.' }
+          $notes = $notes.Substring($notes.IndexOf("`n")+1).Trim()
+          $notes = ($notes -split '(?m)^See \[Features\]')[0].Trim()
+          $notes += "`n`n[GitHub attestation]($env:PROOF) · [Build commit](https://github.com/$env:GITHUB_REPOSITORY/commit/$env:SOURCE)"
+          $notes += "`n`n**Setup.exe SHA-256** " + (Get-FileHash ./release/Setup.exe).Hash.ToLowerInvariant()
+          $notes += "`n`n**Portable ZIP SHA-256** " + (Get-FileHash ./release/CCPlayer-4.0.0-win-x64-portable.zip).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath ./release/notes.md -Value $notes -Encoding utf8NoBOM
+          gh release create "$env:TAG" ./release/Setup.exe ./release/Setup.exe.sha256 ./release/CCPlayer-4.0.0-win-x64-portable.zip ./release/CCPlayer-4.0.0.sigstore.json --repo "$env:GITHUB_REPOSITORY" --target "$env:SOURCE" --prerelease --title "CC Player 4.0.0 Preview 1 for Windows x64" --notes-file ./release/notes.md
+          if ($LASTEXITCODE) { throw 'Could not create the pre-release.' }
+      - name: Check public downloads without authentication
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases"
+          curl.exe -fsSL --retry 5 --retry-all-errors "$base/tag/$env:TAG" -o release.html
+          if ($LASTEXITCODE) { throw 'Could not open release page.' }
+          foreach ($name in 'Setup.exe','Setup.exe.sha256','CCPlayer-4.0.0-win-x64-portable.zip','CCPlayer-4.0.0.sigstore.json') {
+            curl.exe -fsSL --retry 5 --retry-all-errors "$base/download/$env:TAG/$name" -o "downloaded-$name"
+            if ($LASTEXITCODE -or (Get-FileHash "./release/$name").Hash -cne (Get-FileHash "downloaded-$name").Hash) { throw "Download mismatch for $name" }
+          }
+          foreach ($file in 'Setup.exe','Setup.exe.sha256','CCPlayer-4.0.0-win-x64-portable.zip') {
+            gh attestation verify "downloaded-$file" --repo "$env:GITHUB_REPOSITORY" --bundle "./downloaded-CCPlayer-4.0.0.sigstore.json" --source-digest "$env:SOURCE" --deny-self-hosted-runners
+            if ($LASTEXITCODE) { throw "Public signed provenance mismatch for $file." }
+          }
+          Write-Host "Public download matched SHA-256 $((Get-FileHash downloaded-Setup.exe).Hash)"
+          curl.exe -fsSL --retry 3 --retry-all-errors "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/themes/catalog.json" -o catalog.public.json
+          if ($LASTEXITCODE -or (Get-FileHash catalog.public.json).Hash -cne (Get-FileHash ./themes/catalog.json).Hash) { throw "Unexpected public palette catalog." }
+          curl.exe -fsSL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/Components/catalog.json" -o components.public.json
+          if ($LASTEXITCODE -or (Get-FileHash components.public.json).Hash -cne (Get-FileHash ./Components/catalog.json).Hash) { throw "Unexpected public component catalog." }
+          Write-Host "Verified anonymous download of all four assets."
+          Remove-Item Env:GH_TOKEN
+          Write-Host "Portable SHA-256 $((Get-FileHash './release/CCPlayer-4.0.0-win-x64-portable.zip').Hash)"
+          $PSNativeCommandUseErrorActionPreference = $false
+          for ($i = 0; $i -lt 7; $i++) {
+              dotnet ./Smoke/bin/Release/net10.0-windows/win-x64/Smoke.dll --verify-update-feed 4.0.0
+              if ($LASTEXITCODE -eq 0) {
+                  $oldSmoke = Join-Path $env:RUNNER_TEMP 'cc-player-126/Smoke/bin/Release/net10.0-windows/win-x64/Smoke.dll'
+                  dotnet $oldSmoke --verify-update-feed 4.0.0
+                  if ($LASTEXITCODE -eq 0) {
+                      $prior = Join-Path $env:RUNNER_TEMP 'cc-player-301/Smoke/bin/Release/net10.0-windows/win-x64/Smoke.dll'
+                      dotnet $prior --verify-update-feed 4.0.0
+                      if ($LASTEXITCODE -ne 0) { Start-Sleep -Seconds 20; continue }
+                      Write-Host 'PASS CC Player 3.0.1 updater discovers and validates 4.0.0'
+                      Write-Host 'PASS original CC Player 1.2.6 updater discovers and validates 4.0.0'
+                      exit 0
+                  }
+              }
+              Start-Sleep -Seconds 25
+          }
+          throw 'New release not yet visible to updater.'

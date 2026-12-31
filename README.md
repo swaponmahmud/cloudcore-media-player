@@ -23,9 +23,18 @@ Open **Media Center** to find AmaderFTP movies, search categories or load Live T
 
 Play local files, playlists and network streams in one window. Open **Tools** for video adjustments, bookmarks, a music library, lyrics, live TV and dual subtitles. Choose **Settings → Preferences** for Bengali controls, shortcut editing, session restore and optional update notifications.
 
-**4.0.0 Preview 1.** The installer is unsigned. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
+**4.0.0 Preview 1.** GitHub signs the [build provenance](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/CCPlayer-4.0.0.sigstore.json). Setup.exe and the player have no Windows Authenticode signature. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
 
 ![CC Player desktop window with playback controls](docs/player.png)
+
+## Verify this build
+
+GitHub Actions signs the build provenance for Setup.exe, the portable ZIP and the checksum file. The Windows executables have no Authenticode signature. Verify the files against the CloudCoreSoft project with [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). The [Sigstore bundle](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/CCPlayer-4.0.0.sigstore.json) contains the signed attestation.
+
+```powershell
+gh attestation verify Setup.exe --repo swaponmahmud/cloudcore-media-player --signer-workflow swaponmahmud/cloudcore-media-player/.github/workflows/cc-player-400-preview.yml --source-ref refs/heads/main --deny-self-hosted-runners
+gh attestation verify CCPlayer-4.0.0-win-x64-portable.zip --repo swaponmahmud/cloudcore-media-player --bundle CCPlayer-4.0.0.sigstore.json --deny-self-hosted-runners
+```
 
 ## Get updates from GitHub
 
@@ -166,7 +175,7 @@ Both builds run the single-window test against the published executable. To repe
 
 ### Optional Windows signing
 
-Set `CC_PLAYER_SIGNING_THUMBPRINT` to the thumbprint of a trusted CloudCoreSoft code-signing certificate in the current user’s Personal store. Make the Windows SDK `signtool.exe` available on PATH before running Build.ps1. The build signs the executable, MSI, detached Burn engine and final bundle with SHA-256 and checks each signature. Without this environment variable the artifacts are unsigned. The signing path needs verification with a real certificate.
+Set `CC_PLAYER_SIGNING_THUMBPRINT` to the thumbprint of a trusted CloudCoreSoft code-signing certificate in the current user’s Personal store. Make the Windows SDK `signtool.exe` available on PATH before running Build.ps1. The build signs the executable, MSI, detached Burn engine and final bundle with SHA-256 and checks each signature. Use `./Build.ps1 -RequireAuthenticode` for a build that must have a Windows signature. Without that flag and variable, the artifacts are unsigned on Windows. The signing path needs verification with a real certificate.
 
 ### Windows 10 and 11 x64 release checks
 

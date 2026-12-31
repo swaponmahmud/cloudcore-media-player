@@ -16,9 +16,18 @@
 
 Close CC Player and run Setup.exe. Setup checks Microsoft .NET Desktop Runtime 10 x64 and downloads the verified prerequisite when needed. From 3.0.1 or another recent version, open **About → Include pre-releases → Check for updates → Download update → Install update**. For portable use, extract the ZIP to a writable folder, preserve the Profile folder and install the runtime separately.
 
+### Verify this build
+
+GitHub Actions signs the build provenance for Setup.exe, the portable ZIP and the checksum file. The Windows executables have no Authenticode signature. Verify the files against the CloudCoreSoft project with [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). The [Sigstore bundle](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/CCPlayer-4.0.0.sigstore.json) contains the signed attestation.
+
+```powershell
+gh attestation verify Setup.exe --repo swaponmahmud/cloudcore-media-player --signer-workflow swaponmahmud/cloudcore-media-player/.github/workflows/cc-player-400-preview.yml --source-ref refs/heads/main --deny-self-hosted-runners
+gh attestation verify CCPlayer-4.0.0-win-x64-portable.zip --repo swaponmahmud/cloudcore-media-player --bundle CCPlayer-4.0.0.sigstore.json --deny-self-hosted-runners
+```
+
 ### Preview limitations
 
-The package is unsigned. Windows 11 and clean Windows installations with and without the runtime still need testing. Live AmaderFTP access depends on the ISP. Tests used simulated server replies and a QR reference matrix. A live ISP session, physical phone pairing, Bluetooth listening and GPU upscaling still need device checks. Optional downloads require internet access. Real-ESRGAN requires Vulkan.
+Windows 11 and clean Windows installations with and without the runtime still need testing. Live AmaderFTP access depends on the ISP. Tests used simulated server replies and a QR reference matrix. A live ISP session, physical phone pairing, Bluetooth listening and GPU upscaling still need device checks. Optional downloads require internet access. Real-ESRGAN requires Vulkan.
 
 See [Features](Features.md), [Appearance](Look.md), [Network](Network.md) and [Component Manager](Components.md).
 
