@@ -37,12 +37,13 @@ public partial class MainWindow
     private void HideThumbnail()
     {
         _thumbnailRequest?.Cancel();
+        _thumbnailRequest = null;
         if (_thumbnail != null) _thumbnail.IsOpen = false;
         _hoverAt = -1;
         _previewImage.Source = null;
     }
 
-    private async void HoverPosition(object sender, MouseEventArgs e)
+    private void HoverPosition(object sender, MouseEventArgs e)
     {
         if (_prefs.LowMemory || !PlayingVideo || _engine?.Seekable != true || Current is not { } item || !VideoPreview.Supports(item))
         {
@@ -69,27 +70,46 @@ public partial class MainWindow
         if (_hoverAt == key) return;
         HideThumbnail();
         _hoverAt = key;
-        using var pending = new CancellationTokenSource();
-        _thumbnailRequest = pending;
+        if (_frames.TryGetValue(key, out var cached))
+        {
+            _previewImage.Source = cached;
+            _thumbnail.IsOpen = true;
+            return;
+        }
+        _thumbnailRequest = new CancellationTokenSource();
+        _ = LoadThumbnailAsync(item, key, _thumbnailRequest);
+    }
+
+    private async Task LoadThumbnailAsync(MediaItem item, long key, CancellationTokenSource pending)
+    {
+        // A mouse capture can trigger a synchronous WPF move without a UI synchronization
+        // context. Only the dispatcher owns the popup, current request and frame cache.
+        var ui = Dispatcher;
+        BitmapSource? frame = null;
         try
         {
-            if (!_frames.TryGetValue(key, out var frame))
-            {
-                await Task.Delay(170, pending.Token);
-                frame = await _previewDecoder.RenderAsync(item, key, pending.Token);
-                if (frame == null || pending.IsCancellationRequested || Current != item) return;
-                if (_frames.Count >= 48) _frames.Remove(_frames.Keys.First());
-                _frames[key] = frame;
-            }
-            _previewImage.Source = frame;
-            _thumbnail.IsOpen = true;
+            await Task.Delay(170, pending.Token).ConfigureAwait(false);
+            frame = await _previewDecoder.RenderAsync(item, key, pending.Token).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is OperationCanceledException or IOException or UnauthorizedAccessException
             or ArgumentException or InvalidOperationException or NotSupportedException)
         {
-            // A preview failure should not interrupt playback or a newer request.
-            if (_thumbnailRequest == pending) HideThumbnail();
+            // Failed and cancelled previews leave playback alone.
         }
-        finally { if (_thumbnailRequest == pending) _thumbnailRequest = null; }
+        _ = ui.InvokeAsync(() =>
+        {
+            pending.Dispose();
+            if (_thumbnailRequest != pending) return;
+            _thumbnailRequest = null;
+            if (frame == null || Current != item || !IsVisible || _thumbnail == null)
+            {
+                HideThumbnail();
+                return;
+            }
+            if (_frames.Count >= 48) _frames.Remove(_frames.Keys.First());
+            _frames[key] = frame;
+            _previewImage.Source = frame;
+            _thumbnail.IsOpen = true;
+        });
     }
 }

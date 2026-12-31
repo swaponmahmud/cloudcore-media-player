@@ -51,6 +51,25 @@ internal static partial class Program
             Click(.65, "modern timeline click advances playing video");
             home.SkinCommand("pause");
             WaitFor(() => player.State == PlaybackState.Paused);
+            // Native capture can route a mouse event without a dispatcher context.
+            // Force cancellation of several outstanding thumbnail requests in that state.
+            var previousContext = SynchronizationContext.Current;
+            try
+            {
+                SynchronizationContext.SetSynchronizationContext(null);
+                for (int i = 0; i < 6; i++)
+                {
+                    slider.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount)
+                        { RoutedEvent = Mouse.PreviewMouseMoveEvent });
+                    slider.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount)
+                        { RoutedEvent = Mouse.MouseLeaveEvent });
+                }
+            }
+            finally { SynchronizationContext.SetSynchronizationContext(previousContext); }
+            long cancelledAt = Environment.TickCount64;
+            WaitFor(() => Environment.TickCount64 - cancelledAt > 220);
+            Check(player.State == PlaybackState.Paused && player.Time > player.Length * .45,
+                "rapid thumbnail cancellation leaves playback untouched");
             Click(.15, "timeline click rewinds video while staying paused");
             Click(.70, "timeline drag commits the last position", true);
             RaiseButton(UIElement.PreviewMouseLeftButtonDownEvent);

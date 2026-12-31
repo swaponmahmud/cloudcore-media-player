@@ -8,7 +8,7 @@
 
 Click anywhere on the playback timeline in Modern Glass or a custom color theme to jump forward or backward. Drag to choose a position and release to seek. If playback is paused, it stays paused. The fix covers seekable audio and video. Live streams without a seekable buffer still cannot jump to an arbitrary time.
 
-The previous WPF slider could move visually while the player missed the click and continued from the old position. The player now receives the track press even when the slider has already handled it. An interrupted drag or a file change cancels the pending seek.
+The previous WPF slider could move visually while the player missed the click and continued from the old position. The player now receives the track press even when the slider has already handled it. An interrupted drag or a file change cancels the pending seek. Rapid preview cancellation during mouse capture now keeps thumbnail updates on the UI thread to prevent a crash.
 
 ## Install or update
 
