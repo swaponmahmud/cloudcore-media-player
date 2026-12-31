@@ -1,10 +1,12 @@
 # Cloud Core Media Player
 
+**[Download Setup.exe for Windows x64](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v1.2.5-preview.1/Setup.exe)** (42.5 MiB) · [Pre-release notes](https://github.com/swaponmahmud/cloudcore-media-player/releases/tag/cloud-core-media-player-v1.2.5-preview.1) · [SHA-256](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v1.2.5-preview.1/Setup.exe.sha256)
+
 **CC Player 1.2.5** is a Windows 10 x64 media player from [CloudCoreSoft](https://cloudcoresoft.com/). It uses .NET 10 WPF and ships with VideoLAN LibVLC 3.0.24. No separate VLC installation or codec pack is required.
 
 Play local files, playlists and network streams in one window. Switch between video and audio layouts, load subtitles and resume a local file where you stopped.
 
-**Development build.** The 1.2.5 upgrade and launch were verified on Windows 10 Pro 22H2 with the required runtime installed. Clean installation tests, Windows 11 checks and full Windows Installer ICE validation are still pending. See the [release notes](RELEASE-NOTES.md).
+**1.2.5 Preview 1.** The installer is unsigned. The 1.2.5 upgrade and launch were verified on Windows 10 Pro 22H2 with the required runtime installed. Clean installation tests, Windows 11 checks and full Windows Installer ICE validation are still pending. See the [release notes](RELEASE-NOTES.md).
 
 ![CC Player desktop window with playback controls](docs/player.png)
 
