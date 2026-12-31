@@ -7,6 +7,12 @@ namespace CloudCoreMediaPlayer;
 
 internal sealed record CustomTheme(string Accent, string Chrome, string Backdrop, string Glow)
 {
+    public string Layout { get; init; } = "Bottom";
+    public string Alignment { get; init; } = "Left";
+    public int TitleSize { get; init; } = 40;
+    public int PhotoStrength { get; init; } = 85;
+    public bool FitPhoto { get; init; }
+    public string? PhotoKey { get; init; }
     internal static readonly CustomTheme Default = new("#77F1D1","#112337","#081428","#167A96");
     internal static readonly CustomTheme Dusk = new("#FFB869","#271D36","#21162D","#894D91");
     internal static readonly CustomTheme Day = new("#1364C3","#DFEBF6","#F6FAFF","#8CCBEA");
@@ -23,6 +29,11 @@ internal sealed record CustomTheme(string Accent, string Chrome, string Backdrop
     {
         if (!IsColor(Accent) || !IsColor(Chrome) || !IsColor(Backdrop) || !IsColor(Glow))
             throw new InvalidDataException("Use #RRGGBB for all four colors.");
+        if (Layout is not ("Bottom" or "Top" or "Compact") ||
+            Alignment is not ("Left" or "Center" or "Right") ||
+            TitleSize is < 24 or > 48 || PhotoStrength is < 10 or > 100 ||
+            PhotoKey!=null && !Guid.TryParseExact(PhotoKey,"N",out _))
+            throw new InvalidDataException("Unknown skin layout or background.");
         return this;
     }
 

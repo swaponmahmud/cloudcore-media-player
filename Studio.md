@@ -1,4 +1,6 @@
-# CC Player 3.0.0 media studio
+# CC Player 4.0.0 media studio
+
+Open [Component Manager](Components.md) for FFmpeg, Whisper CLI, a multilingual model, neural denoising and optional GPU upscaling. Existing executable paths can still be selected manually.
 
 Open **Tools → Media studio** or right-click the player and choose **Media studio**. Studio works with local media files. The editor can also browse for a damaged file that the player cannot open.
 

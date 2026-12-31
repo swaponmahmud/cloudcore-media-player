@@ -8,6 +8,7 @@ public partial class SettingsWindow : Window
 {
     internal SkinPreferences Selection { get; private set; }
     private readonly List<(bool Music, PlayerSkin Skin, Button Button, TextBlock Check)> _cards = [];
+    private readonly List<Action> _updatePreviews = [];
     private readonly Action<SkinPreferences> _preview;
     private readonly SkinPreferences _initial;
 
@@ -29,6 +30,7 @@ public partial class SettingsWindow : Window
         RefreshCards();
         Tab(defaults);
         BanglaUi.Apply(this, MainWindow.InBangla);
+        Loaded += (_,_)=>_updatePreviews.ForEach(refresh=>refresh());
         Activated += (_, _) => { if (FormatsPage.IsVisible) RegistrationStatus(); };
     }
 
@@ -39,6 +41,7 @@ public partial class SettingsWindow : Window
         {
             Selection = Selection with { Video = "custom", Audio = "custom" };
             _videoTouched = _audioTouched = true;
+            _updatePreviews.ForEach(refresh=>refresh());
             RefreshCards();
             _preview(Selection);
         }
@@ -47,13 +50,37 @@ public partial class SettingsWindow : Window
     private void AddCard(PlayerSkin skin, bool audio)
     {
         FrameworkElement art;
-        if (skin.Id is "modern" or "custom")
+        if (skin.Id is "modern" or "custom" or "gold")
         {
             var modern = new Grid { Width = 880, Height = 534 };
-            if (skin.Id == "custom") modern.Background = PlayerSkin.Paint("#373055");
-            else modern.Children.Add(new Scenery());
-            modern.Children.Add(new TextBlock { Text = "CC Player", FontWeight = FontWeights.SemiBold,
-                Foreground = Brushes.White, FontSize = 74, Margin = new Thickness(59,0,0,0), VerticalAlignment = VerticalAlignment.Center });
+            var scene=new Scenery();
+            var photo=new Image { IsHitTestVisible=false };
+            var title=new TextBlock { Text="CC Player",FontWeight=FontWeights.SemiBold,FontSize=74,
+                Margin=new Thickness(59,0,59,0),VerticalAlignment=VerticalAlignment.Center };
+            var bar=new Border { Height=62 };
+            modern.Children.Add(scene);
+            modern.Children.Add(photo);
+            modern.Children.Add(title);
+            modern.Children.Add(bar);
+            void Preview()
+            {
+                var (theme,source)=Owner is MainWindow player ? player.PreviewDesign(skin.Id) :
+                    (skin.Id=="gold"?Scenery.Gold:skin.Id=="custom"?CustomTheme.Default:Scenery.Night,null);
+                scene.Palette=theme;
+                photo.Source=source;
+                photo.Opacity=theme.PhotoStrength/145d;
+                photo.Stretch=theme.FitPhoto?Stretch.Uniform:Stretch.UniformToFill;
+                title.Foreground=CustomTheme.TextOn(theme.Backdrop);
+                title.HorizontalAlignment=Enum.Parse<HorizontalAlignment>(theme.Alignment);
+                title.FontSize=theme.TitleSize*1.8;
+                bar.VerticalAlignment=theme.Layout=="Top"?VerticalAlignment.Top:VerticalAlignment.Bottom;
+                bar.Height=theme.Layout=="Compact"?39:62;
+                bar.Background=PlayerSkin.Paint(theme.Chrome);
+                bar.Child=new Border { Height=bar.Height-20,Width=bar.Height-20,CornerRadius=new CornerRadius(25),
+                    Background=PlayerSkin.Paint(theme.Accent) };
+            }
+            Preview();
+            _updatePreviews.Add(Preview);
             art = modern;
         }
         else if (audio)

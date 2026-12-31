@@ -59,6 +59,11 @@ public sealed partial class PlaybackEngine
                 if (samples == null)
                 {
                     libvlc_media_add_option(media, ":start-paused");
+                    if (_profile != null && !secondary.EnableSound(_profile))
+                    {
+                        secondary.Dispose();
+                        return null;
+                    }
                     secondary.Volume(0, true);
                 }
                 else

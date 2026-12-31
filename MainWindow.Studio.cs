@@ -23,13 +23,21 @@ public partial class MainWindow
         Add(menu, "AI align subtitles…", () => WithCaptionMedia(StudioAlign));
         Add(menu, "AI summarize video…", () => WithCaptionMedia(StudioSummary));
         Add(menu, "Identify song with AudD…", () => WithCaptionMedia(StudioIdentify));
+        Add(menu, "Component Manager…", ShowComponents);
         Add(menu, "FFmpeg and AI settings…", () => EditPreferences(this, 3));
     }
 
     private bool StudioConfigured(bool speech = false)
     {
         bool Ready() => File.Exists(_prefs.Ffmpeg) && (!speech || File.Exists(_prefs.Model) && File.Exists(_prefs.Whisper));
-        if (!Ready()) EditPreferences(this, 3);
+        if (!Ready())
+        {
+            var action = MessageBox.Show(this, "Install the missing tools with Component Manager? Choose No to select existing files.",
+                "Studio setup", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            if (action == MessageBoxResult.Yes) ShowComponents();
+            else if (action == MessageBoxResult.No) EditPreferences(this, 3);
+            else return false;
+        }
         if (Ready()) return true;
         Notice(speech ? "Set FFmpeg, whisper.cpp and a model in AI and services." : "Choose ffmpeg.exe in AI and services.");
         return false;

@@ -39,7 +39,7 @@ internal static partial class Program
             dialog.Show();
             WaitFor(() => dialog.IsLoaded);
             Render(dialog, "settings");
-            Check(dialog.Videos.Children.Count == 10 && dialog.Music.Children.Count == 9, "skin chooser with all video and music options");
+            Check(dialog.Videos.Children.Count == 12 && dialog.Music.Children.Count == 11, "skin chooser with all video and music options");
             foreach (var b in dialog.Videos.Children.OfType<Button>().Concat(dialog.Music.Children.OfType<Button>()))
             {
                 Click(b);
@@ -48,10 +48,10 @@ internal static partial class Program
                 home.Dispatcher.Invoke(() => { }, DispatcherPriority.Background);
                 home.UpdateLayout();
                 Check(home.SkinId == key && dialog.Selection.Resolve(null).Id == key, "select " + key);
-                if (key is "modern" or "custom")
+                if (key is "modern" or "custom" or "gold")
                     Check(home.Header.IsVisible && home.Controls.IsVisible && !home.MusicArt.IsVisible &&
                         !home.MovieHeader.IsVisible && !home.MovieTransport.IsVisible, "restore modern controls");
-                else if (key is "classic" or "dvd" or "divx" or "wmp11" or "wmp12" or "real" or "gom" or "kmp")
+                else if (key is "classic" or "dvd" or "divx" or "wmp10" or "wmp11" or "wmp12" or "real" or "gom" or "kmp")
                     Check(MovieBarsVisible(home) && !home.MusicArt.IsVisible && !home.Welcome.IsVisible,
                         key + " has its own title bar and transport");
                 else CheckDeck(home, key);
@@ -279,11 +279,11 @@ internal static partial class Program
             "winamp" => deck is WinampDeck,
             "ultra" => deck is PowerDeck,
             "jukebox" => deck is JukeboxDeck,
-            "jet" or "aimp" or "nokia" or "walkman" => deck is FreshDeck fresh && fresh.SkinId==id,
+            "jet" or "aimp" or "nokia" or "walkman" or "sony" => deck is FreshDeck fresh && fresh.SkinId==id,
             _ => false
         };
         Check(home.SkinId == id && correctType && deck is { IsVisible: true, IsHitTestVisible: true } &&
-            (deck.ActualHeight > deck.ActualWidth) == (id is not ("jet" or "aimp")) && !home.Header.IsVisible && !home.Controls.IsVisible &&
+            (deck.ActualHeight > deck.ActualWidth) == (id is not ("jet" or "aimp" or "sony")) && !home.Header.IsVisible && !home.Controls.IsVisible &&
             !home.MovieHeader.IsVisible && !home.MovieTransport.IsVisible, id + " deck replaces the standard window controls");
         Check(deck!.Children.OfType<Button>().Count(b => b.IsVisible && b.IsHitTestVisible && b.ActualWidth > 0) >= 3,
             id + " has interactive controls");
@@ -313,7 +313,7 @@ internal static partial class Program
         reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         WaitFor(() => Fader("band0").Value == 0 && Fader("preamp").Value == 0);
         Check(true, "Winamp gain, preamp and reset");
-        foreach (var id in new[] { "winamp", "ultra", "jukebox", "jet", "aimp", "nokia", "walkman" })
+        foreach (var id in new[] { "winamp", "ultra", "jukebox", "jet", "aimp", "nokia", "walkman", "sony" })
         {
             home.PreviewSkins(new("classic", id));
             home.Dispatcher.Invoke(() => { }, DispatcherPriority.Background);

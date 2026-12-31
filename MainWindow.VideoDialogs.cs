@@ -29,7 +29,7 @@ public partial class MainWindow
             var value = new TextBlock { Width = 60, Foreground = Accent, TextAlignment = TextAlignment.Right };
             DockPanel.SetDock(value, Dock.Right);
             row.Children.Add(value);
-            var slider = new Slider { Minimum = 0, Maximum = max, IsSnapToTickEnabled = true,
+            var slider = new Slider { Minimum = 0, Maximum = zoom ? Math.Max(max, Math.Ceiling(current * 100)) : max, IsSnapToTickEnabled = true,
                 TickFrequency = zoom ? 25 : 1, Value = Math.Round(current * 100) };
             System.Windows.Automation.AutomationProperties.SetName(slider, name);
             void Label() => value.Text = zoom && slider.Value == 0 ? "Fit" : $"{slider.Value:0}%";
@@ -48,7 +48,7 @@ public partial class MainWindow
         SliderRow("Zoom", _zoom, 400, z => _zoom = z, true);
         panel.Children.Add(new TextBlock { Text = "Fit adjusts to the window. 100% shows the original pixel size.",
             Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 0, 0, 12), TextWrapping = TextWrapping.Wrap });
-        SliderRow("Brightness", _brightness, 200, b => _brightness = b);
+        SliderRow("Brightness", _brightness, 200, b => { _brightness = b; ShowBrightness(); });
         SliderRow("Contrast", _contrast, 200, c => _contrast = c);
         SliderRow("Saturation", _saturation, 300, s => _saturation = s);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };

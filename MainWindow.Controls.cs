@@ -85,14 +85,21 @@ public partial class MainWindow
 
     private void VolumeWheel(object sender, MouseWheelEventArgs e)
     {
-        if (Keyboard.Modifiers != ModifierKeys.None || e.Delta == 0 || FromPlaylist(e.OriginalSource)) return;
+        if (e.Delta == 0 || FromPlaylist(e.OriginalSource)) return;
+        if (Keyboard.Modifiers is ModifierKeys.Control or ModifierKeys.Shift && PlayingVideo)
+        {
+            PictureWheel(e.Delta, Keyboard.Modifiers == ModifierKeys.Control);
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers != ModifierKeys.None) return;
         e.Handled = true;
         // High-resolution wheels can send several smaller deltas per physical notch.
         _wheelRemainder += e.Delta;
         int steps = _wheelRemainder / Mouse.MouseWheelDeltaForOneLine;
         _wheelRemainder %= Mouse.MouseWheelDeltaForOneLine;
         if (steps == 0) return;
-        Volume.Value = Math.Clamp(Volume.Value + steps * 5, Volume.Minimum, Volume.Maximum);
+        Volume.Value = Math.Clamp(Volume.Value + steps * _prefs.WheelStep, Volume.Minimum, Volume.Maximum);
         // At a limit ValueChanged may not fire, but a wheel step must still unmute.
         if (_mute) { _mute = false; SyncVolume(); }
         ShowVolumeOsd();
@@ -111,6 +118,7 @@ public partial class MainWindow
         {
             switch (e.Key)
             {
+                case Key.G: if (!e.IsRepeat) GoToTime(); break;
                 case Key.OemComma: ShowSettings(this, e); break;
                 case Key.O: OpenFiles(this, e); break;
                 case Key.U: OpenStream(this, e); break;
@@ -151,11 +159,18 @@ public partial class MainWindow
     private void StageClick(object sender, MouseButtonEventArgs e)
     {
         if (_panning) _panFrom=e.GetPosition(Stage);
-        if (e.ClickCount == 2 && _active && !IsPhone) { ToggleFull(); e.Handled = true; }
+        CancelClick();
+        if (e.ClickCount == 2 && _active && !IsPhone)
+        {
+            StageDouble(e.GetPosition(Stage).X / Math.Max(1, Stage.ActualWidth));
+            e.Handled = true;
+        }
         else if (e.ClickCount == 2 && !_active && _movie != null) { ChooseFiles(true); e.Handled = true; }
+        else if (e.ClickCount == 1 && PlayingVideo && _prefs.SingleClickPause && !_panning)
+            _clickStart = e.GetPosition(Stage);
         Focus();
     }
-    private void StageMenu(object sender, MouseButtonEventArgs e) { Reveal(); OptionsMenu(sender, e); }
+    private void StageMenu(object sender, MouseButtonEventArgs e) { CancelClick(); Reveal(); OptionsMenu(sender, e); }
     private void FullScreen(object sender, RoutedEventArgs e) => ToggleFull();
     private void OnMovement(object sender, MouseEventArgs e) { PanVideo(e); Reveal(); }
     private void Reveal()

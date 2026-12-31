@@ -29,6 +29,32 @@ internal static partial class Program
         var png=Path.Combine(dir,"wallpaper.png");
         LookSettings.SaveImage(image,png);
         Check(LookSettings.ReadImage(png) is { IsFrozen:true, PixelWidth:275 },"wallpaper is loaded and detached");
+        var style=Path.Combine(dir,"designer.json");
+        var design=CustomTheme.Dusk with {
+            Layout="Top",Alignment="Right",PhotoStrength=60,TitleSize=34,FitPhoto=true,
+            PhotoKey="2147903f032d4dcaa272af96aa026ad2"
+        };
+        design.Save(style);
+        Check(CustomTheme.Load(style)==design,"layout, text and photo settings persist");
+        try { (design with { PhotoKey="../external" }).Save(style); throw new Exception("Invalid designer photo accepted"); }
+        catch(InvalidDataException) { }
+        home.PaintTheme(design,image);
+        home.UpdateLayout();
+        Check(Grid.GetRow(home.Controls)==1 && Grid.GetRow(home.PictureArea)==2 &&
+            home.WelcomeTitle.HorizontalAlignment==System.Windows.HorizontalAlignment.Right &&
+            home.WelcomeTitle.FontSize==34 && home.DesignerPhoto.Source==image && home.DesignerPhoto.Opacity==.6 &&
+            home.DesignerPhoto.Stretch==Stretch.Uniform,"live skin layout and fitted photo");
+        home.PaintTheme(design with { Layout="Compact",Alignment="Center" });
+        Check(Grid.GetRow(home.Controls)==2 && home.Transport.Height==42 && home.DesignerPhoto.Source==null,
+            "compact transport returns to bottom");
+        home.PreviewSkins(new("gold","gold"));
+        home.UpdateLayout();
+        Check(home.SkinId=="gold" && home.Landscape.Palette==Scenery.Gold && home.Transport.Height==50 &&
+            home.MediaCenterButton.IsVisible && home.InfoButton.IsVisible,"premium skin keeps Media Center and About");
+        home.PreviewSkins(new());
+        home.UpdateLayout();
+        Check(home.Landscape.Palette==Scenery.Night && home.WelcomeTitle.FontSize==40 &&
+            Grid.GetRow(home.PictureArea)==1,"reset designer layout");
         using var stream=new MemoryStream();
         using(var archive=new ZipArchive(stream,ZipArchiveMode.Create,true))
         {

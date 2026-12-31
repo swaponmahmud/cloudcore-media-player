@@ -37,7 +37,7 @@
       <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <Button Content="Preferences" Padding="12,0" Click="OpenPreferences"/>
-        <Button Content="Skin editor" Padding="12,0" Click="OpenDesigner"/>
+        <Button Content="Skin designer" Padding="12,0" Click="OpenDesigner"/>
         <Button x:Name="SkinsTab" Click="ShowSkins" Content="Skins" Padding="19,0"/>
         <Button x:Name="FormatsTab" Click="ShowFormats" Content="File associations" Padding="19,0" Margin="6,0,0,0"/>
       </StackPanel>

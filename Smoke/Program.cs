@@ -45,6 +45,8 @@ internal static partial class Program
                 TestUpdateDialog(setup);
                 return 0;
             }
+            if (args is ["--verify-components"]) { VerifyComponents(dir); return 0; }
+            if (args is ["--verify-400"]) { MediaSamples.Create(dir); TestControls400(dir); TestSound(dir); return 0; }
             if (args is ["--verify-seeking"])
             {
                 MediaSamples.Create(dir);
@@ -55,12 +57,15 @@ internal static partial class Program
             TestTvTools(dir);
             TestPreferences(dir);
             TestCollection(dir);
+            TestComponents(dir);
             TestNetwork(dir);
             TestStudio(dir);
             TestSubtitles(dir);
             Console.WriteLine("PASS playlist and SQLite tests");
             Task.Run(() => TestUpdates(dir)).GetAwaiter().GetResult();
             MediaSamples.Create(dir);
+            TestControls400(dir);
+            TestSound(dir);
             window.Show();
             WaitFor(() => screen.Handle != 0);
             using var player = new PlaybackEngine(screen.Handle, silentTest: true);

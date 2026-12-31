@@ -78,6 +78,7 @@ public partial class MainWindow
         if(privacy==_prefs.PrivateMode) return;
         if(privacy) { SavePosition();SaveSession(); }
         else { StopPlayback();_items.Clear(); }
+        if (privacy) CancelLyrics();
         _prefs.PrivateMode=privacy;
         EndSession();_resume=0;
         if(!privacy)

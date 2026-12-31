@@ -1,10 +1,32 @@
-# CC Player 3.0.1 feature guide
+# CC Player 4.0.0 feature guide
 
-Use **Tools** in CC Modern or right-click in any player layout. Video-specific options appear after a file opens. Press **Ctrl+,** to reach Settings from a classic skin.
+Use **Tools** in Modern Glass Pro or right-click in any player layout. Video-specific options appear after a file opens. Press **Ctrl+,** to reach Settings from a classic skin.
 
 ## New playback controls
 
-In Modern Glass and custom color themes, click the timeline to jump to a time or drag and release to seek. This works during playback and while paused. A live stream needs a seekable buffer for this control to work.
+### Mouse and keyboard
+
+Open **Tools → Playback controls**. A single click on the video pauses or resumes after Windows' double-click interval. Disable it if you prefer the space bar. Double-click anywhere for fullscreen. With edge seeking enabled, the left and right thirds move by ten seconds in seekable video and the middle third toggles fullscreen. In 360° pan mode, drag to look around.
+
+The wheel changes volume by 1–25 percentage points per notch (default 5). Use **Ctrl + wheel** to zoom and **Shift + wheel** to adjust brightness. Volume, position and brightness appear over video. Choose **Tools → Go to time** or **Ctrl+G** and enter seconds, minutes and seconds or hours, minutes and seconds. For example, **1:23:45** jumps to one hour, 23 minutes and 45 seconds. Paused playback stays paused.
+
+Turn on **Queue videos from the same folder** to add up to 10,000 videos on a single-file open. Existing entries stay in place. New videos use natural filename order, and the clicked file starts playing. This option skips subfolders, playlist imports, multiple selections and private sessions. The older **Next video** setting still controls the end of a single-file queue when automatic folder import is off.
+
+### Music and sound
+
+Under **Tools → Music tools → 31-band EQ & output**, adjust the 20 Hz–20 kHz bands, bass, treble, preamp and left/right balance. Select night compression for loud peaks or dialogue enhancement for speech. Choose **Save & apply**. The ten-band controls on legacy skins remain available. Lower the preamp if boosted bands cause distortion.
+
+Stereo processing and device selection use 48 kHz stereo PCM. Pair Bluetooth headphones or speakers in Windows before opening this panel. Switching devices or enabling processing reloads the current item. Live streams return to the live edge. Use **Reset**, then **Save & apply**, to return to Windows default playback.
+
+Choose **Music tools → Automatic lyrics** to look up one song or enable automatic searches. CC Player prefers a same-name .lrc file beside a local song. If needed, it sends artist, title and duration to LRCLIB and caches timed matches in the local profile. An untagged file can use **Artist - Title** as its name. No audio is uploaded. Private mode prevents online lookup. Open **Lyrics & spectrum** to follow the cues.
+
+### Media Center and components
+
+Open **Media Center** on the welcome screen or in Tools. See [Network & devices](Network.md) for movies, TV, automatic detection and phone pairing. Use [Component Manager](Components.md) for optional downloads and [Skin designer](Look.md) to personalize layouts and photos.
+
+### Timeline and viewing history
+
+In Modern Glass Pro and custom color themes, click the timeline to jump to a time or drag and release to seek. This works during playback and while paused. A live stream needs a seekable buffer for this control to work.
 
 **Continue watching** lists recent local videos with saved positions. History must be on. CC Player saves progress for videos at least 20 seconds long after two seconds of playback and clears the position near the end. Selecting a card resumes the video. **Ctrl+S** saves a PNG during playback. **Video tools → Screenshot gallery** opens the most recent 200 saved screenshots.
 
@@ -66,12 +88,12 @@ See the [Live TV guide](TvGuide.md) for M3U, HLS, JSON, favourites, logos, XMLTV
 
 **Settings → Preferences → General** controls interface language, next video, local queue, history, volume memory, tray minimization and startup checks. Choose **বাংলা** for the main controls, menus and preferences. Some messages, skin labels and specialist dialogs remain in English. In **Shortcuts**, select an action and press the new key combination. **Restore default shortcuts** resets the mappings. Double-click the tray icon to restore a minimized player.
 
-**Settings → Skin editor** provides three color presets and four color controls. Save a theme, then choose **Custom** for audio, video or both and click **Save skins**. Theme files are small JSON documents with four RGB colors. Import and export apply to CC Player themes. The classic references are original built-in layouts. Classic Winamp archives have a separate importer under **Appearance**.
+**Settings → Skin designer** provides color, layout, typography and photo controls. Save a theme, then choose **Custom** for audio, video or both and click **Save skins**. Theme JSON includes colors and layout preferences. The photo stays local. Import and export apply to CC Player themes. The classic references are original built-in layouts. Classic Winamp archives have a separate importer under **Appearance**.
 
 **Recent files** holds up to 100 local items. Restoring the queue selects a local item without starting playback. Stream URLs are excluded from automatic queue and recent-file storage. Manually exported playlists can still contain full URLs. Turning off history clears recent items and resume points. Bookmarks and music indexes are separate.
 
 ## Portable use
 
-Extract **CCPlayer-3.0.1-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
+Extract **CCPlayer-4.0.0-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
 
 For a portable update, close the app, extract a new portable ZIP into a fresh directory and copy your Profile directory over. About downloads the regular installer, which installs the desktop edition. GitHub startup alerts are optional and never launch setup automatically.

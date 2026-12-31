@@ -9,6 +9,7 @@ internal static partial class Program
 {
     private static void TestNetwork(string dir)
     {
+        TestMediaCenter(dir);
         string user = "test+user", password = "secret?&=code";
         var endpoint = TvNetwork.Endpoint("https://provider.example:8443/sub", user, password);
         Check(endpoint.AbsoluteUri == "https://provider.example:8443/sub/player_api.php?username=test%2Buser&password=secret%3F%26%3Dcode&action=get_live_streams",
@@ -78,5 +79,58 @@ internal static partial class Program
             throw new InvalidOperationException("Invalid SFTP directory accepted.");
         }
         catch (InvalidDataException) { Check(true, "SFTP rejects control characters before launching OpenSSH"); }
+    }
+
+    private static void TestMediaCenter(string dir)
+    {
+        var servers = new MediaServers();
+        var catalog = MediaServers.Endpoint(servers.Movies);
+        var live = MediaServers.Endpoint(servers.Television);
+        Check(catalog == MediaServers.Endpoint("https://amaderftp.com/") &&
+            live == MediaServers.Endpoint("https://tv.amaderftp.com/") &&
+            catalog.PathAndQuery == "/trending.php?feed=1" && live.AbsolutePath == "/api/iptv/public",
+            "AmaderFTP defaults map to the published movie feed and TV service");
+        var posts = ProviderCatalog.Parse("""
+          [{"id":"1","title":"Cinema Night","type":"Folder","image":"assets/trending/1.jpg","url":"post.php?post=1"},
+           {"id":"2","title":"Demo","type":"File","image":"post.php?post=2&view=cover.png","url":"post.php?post=2"}]
+          """u8.ToArray(), catalog, false);
+        Check(posts.Count == 2 && posts[0].Folder && posts[0].Poster?.AbsoluteUri == "https://amaderftp.com/assets/trending/1.jpg" &&
+            posts[1].Poster?.PathAndQuery == "/post.php?post=2&view=cover.png" && posts[0].Matches("NIGHT", "folder") &&
+            !posts[0].Matches("", "File"), "catalog posters, case-insensitive search and category filtering");
+        var files = ProviderCatalog.Parse("""
+          <article class="file"><a class="download" href="post.php?post=1&amp;download=Folder%2FScreen+Test.mp4">Download</a></article>
+          <a href="post.php?post=1&amp;download=app.exe">Download</a><a href="post.php?post=1&amp;view=cover.jpg">Cover</a>
+          """u8.ToArray(), posts[0].Source, false);
+        Check(files.Count == 1 && files[0].Title == "Screen Test" && !files[0].Folder &&
+            files[0].Source.Query.Contains("&download="), "AmaderFTP post resolves video downloads and skips non-video files");
+        var channels = ProviderCatalog.Parse("""
+          {"channels":[{"id":12,"name":"News","slug":"news","logo":"/images/news.png","url":"/live/news/index.m3u8?public=1"}]}
+          """u8.ToArray(), live, true);
+        Check(channels.Single().Source.AbsoluteUri == "https://tv.amaderftp.com/live/news/index.m3u8?public=1" &&
+            channels[0].GuideId == "12" && channels[0].Poster?.AbsolutePath == "/images/news.png", "TV public response retains HLS query, logo and guide ID");
+        var rows = ProviderCatalog.Parse("""
+          {"categories":[{"name":"Drama","movies":[{"title":"Demo","year":2026,"poster":"https://other.example/cover.jpg","file":"/film.mkv"},
+           {"title":"Local","url":"file:///C:/private.avi"},{"title":"Bad","url":"javascript:alert()"}]}]}
+          """u8.ToArray(), catalog, false);
+        Check(rows.Single().Poster == null && rows[0].Matches("2026", "Drama"), "media feeds reject unsafe schemes and cross-origin covers");
+        var prefs = Path.Combine(dir, "providers");
+        var manual = servers with { Detect = false };
+        Check(manual.Persist(prefs) && MediaServers.Load(prefs) == manual &&
+            !(servers with { Movies = "https://example.org/list?key=secret" }).Persist(prefs) &&
+            !File.ReadAllText(Path.Combine(prefs, MediaServers.FileName)).Contains("secret"),
+            "provider settings remember detection choice and avoid saving custom queries");
+        Check(MediaServers.LocalRoute(IPAddress.Parse("100.64.0.5")) &&
+            MediaServers.LocalRoute(IPAddress.Parse("10.10.0.1")) && !MediaServers.LocalRoute(IPAddress.Parse("100.128.0.1")),
+            "local and ISP shared addresses are distinguished from public DNS");
+        string link = PairingQr.PairingLink("http://192.168.1.2:45555", "12345678");
+        var bits = PairingQr.Encode(link);
+        var payload = Encoding.ASCII.GetBytes(string.Concat(bits.Cast<bool>().Select(bit => bit ? "1" : "0")));
+        // Independently encoded 29 × 29 Model 2 byte-mode symbol with level L and mask 0.
+        Check(link == "http://192.168.1.2:45555/#12345678" && new Uri(link).PathAndQuery == "/" &&
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(payload)) ==
+                "E2506A99DA4CB5AD0F1497FDFA8D64B0C0E7D4A56A0DF277BF0341B814313510" &&
+            PairingQr.Image(link).PixelWidth == 185, "local pairing QR matches an independent reference matrix and keeps the code out of the request URL");
+        var paired = new PhoneRemote(_ => throw new InvalidOperationException("Pairing triggered a command."));
+        Check(!paired.Execute("00000000", "pair") && paired.Execute(paired.Code, "pair"), "QR pairing validates the session code without changing playback");
     }
 }

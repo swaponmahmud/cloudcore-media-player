@@ -43,8 +43,9 @@ public partial class MainWindow
 
     private void AddLookTools(ContextMenu menu)
     {
-        Add(menu,"Modern Glass   ·   Dark",()=>SetModern(false),SkinId=="modern"&&!_look.Light);
-        Add(menu,"Modern Glass   ·   Light",()=>SetModern(true),SkinId=="modern"&&_look.Light);
+        Add(menu,"Modern Glass Pro   ·   Dark",()=>SetModern(false),SkinId=="modern"&&!_look.Light);
+        Add(menu,"Modern Glass Pro   ·   Light",()=>SetModern(true),SkinId=="modern"&&_look.Light);
+        Add(menu,"Black & Gold Premium",()=>UseSkin("gold"),SkinId=="gold");
         Add(menu,"Transparent window",()=>SaveAppearance(_look with { Transparent=!_look.Transparent }),_look.Transparent);
         Add(menu,"Audio visualizer",()=>SaveAppearance(_look with { Visualizer=!_look.Visualizer }),_look.Visualizer);
         Add(menu,"Choose wallpaper…",ChooseWallpaper);
@@ -57,7 +58,7 @@ public partial class MainWindow
         });
         Line(menu);
         Add(menu,"Skin store…",ShowGallery);
-        Add(menu,"Edit colors…",()=>{if(EditTheme(this)) UseSkin("custom");});
+        Add(menu,"Skin designer…",()=>{if(EditTheme(this)) UseSkin("custom");});
         Add(menu,"Import Winamp skin (.wsz)…",ImportArchive);
         if (_players.ContainsKey("wsz") || !_testing && File.Exists(ArchivePath))
             Add(menu,"Use imported Winamp skin",()=>{if(EnsureArchive()) UseSkin("wsz");else Notice("Please import a valid Winamp skin.");},SkinId=="wsz");
@@ -153,7 +154,7 @@ public partial class MainWindow
         var tabs=new StackPanel { Orientation=Orientation.Horizontal };
         var hint=new TextBlock { Margin=new Thickness(0,10,0,10),Foreground=Muted,TextWrapping=TextWrapping.Wrap };
         var cards=new System.Windows.Controls.Primitives.UniformGrid { Columns=3 };
-        panel.Children.Add(new TextBlock { Text="Modern Glass", FontSize=24, FontWeight=FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text="Modern Glass Pro", FontSize=24, FontWeight=FontWeights.SemiBold });
         panel.Children.Add(tabs);
         panel.Children.Add(hint);
         panel.Children.Add(new ScrollViewer { Content=cards,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
@@ -180,8 +181,9 @@ public partial class MainWindow
                 {
                     try
                     {
-                        if(!_testing) colors.Save(ThemePath);
-                        _savedTheme=colors;
+                        var design=ReadTheme() with { Accent=colors.Accent,Chrome=colors.Chrome,
+                            Backdrop=colors.Backdrop,Glow=colors.Glow };
+                        SaveDesign(design,ReadPhoto(design));
                         UseSkin("custom");
                         window.Close();
                     }

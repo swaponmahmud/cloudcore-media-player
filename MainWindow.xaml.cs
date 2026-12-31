@@ -45,6 +45,9 @@ public partial class MainWindow : Window
             EmptyList.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         };
         _clock.Tick += Tick;
+        Stage.MouseLeftButtonUp += StageRelease;
+        _clickTimer.Tick += CommitClick;
+        Deactivated += (_,_) => CancelClick();
     }
 
     private void Ready(object sender, RoutedEventArgs e)
@@ -53,6 +56,7 @@ public partial class MainWindow : Window
         try
         {
             _engine = new PlaybackEngine(Surface.Handle, _testing, extraOptions: SubtitleOptions());
+            ConfigureSound(_engine);
             SyncVolume();
         }
         catch (Exception ex)
@@ -73,6 +77,7 @@ public partial class MainWindow : Window
         TvToolsReady();
         LookReady();
         RestorePreferences();
+        if (!_testing) { NetworkReady(); ComponentsReady(); }
         _clock.Start();
     }
 
@@ -97,12 +102,15 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        CancelClick();
+        CancelLyrics();
         CancelSeek();
         _clock.Stop();
         if (_fullscreen) FullscreenDisplay.Mark(new System.Windows.Interop.WindowInteropHelper(this).Handle, false);
         SavePosition();
         SaveSession();
         EndSession();
+        ComponentsClosing();
         NetworkClosing();
         LookClosing();
         CloseUtilities();
@@ -129,6 +137,8 @@ public partial class MainWindow : Window
         int start = _items.Count;
         _folderSource = sources.Length == 1 && entries.Count == 1 && play &&
             !MediaFiles.IsPlaylist(sources[0]) && entries[0].IsLocal && !entries[0].IsAudio ? entries[0].Source : null;
+        if (_prefs.QueueFolder && !_prefs.PrivateMode && _folderSource != null &&
+            !Directory.Exists(sources[0]) && QueueVideos(_folderSource)) return;
         foreach (var entry in entries) _items.Add(entry);
         if (play || start == 0) Start(start);
         if (entries.Count > 1 && !_fullscreen && IsModern) SetList(true);
@@ -137,6 +147,8 @@ public partial class MainWindow : Window
     private void Start(int index)
     {
         if (_engine == null || index < 0 || index >= _items.Count) return;
+        CancelClick();
+        CancelLyrics();
         CancelSeek();
         SavePosition();
         _index = index;
@@ -215,6 +227,7 @@ public partial class MainWindow : Window
             RememberRecent(item);
             Checkpoint();
             _info = _engine.AudioInfo();
+            if (_prefs.OnlineLyrics) RequestLyrics(false);
             SyncVolume();
             _engine.Rate(_speed);
         }
@@ -258,6 +271,8 @@ public partial class MainWindow : Window
 
     private void StopPlayback()
     {
+        CancelClick();
+        CancelLyrics();
         CancelSeek();
         SavePosition();
         _active = _loaded = false;

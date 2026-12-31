@@ -31,7 +31,7 @@ internal sealed record DeckState
         "winamp" => new WinampDeck(send),
         "ultra" => new PowerDeck(send),
         "jukebox" => new JukeboxDeck(send),
-        "jet" or "aimp" or "nokia" or "walkman" => new FreshDeck(id, send),
+        "jet" or "aimp" or "nokia" or "walkman" or "sony" => new FreshDeck(id, send),
         _ => throw new ArgumentException("Unknown audio skin", nameof(id))
     };
     internal void Draw(Canvas control)

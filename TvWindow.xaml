@@ -50,6 +50,8 @@
     </Grid.RowDefinitions>
     <DockPanel>
       <TextBlock FontSize="22" FontWeight="SemiBold">Live TV</TextBlock>
+      <Button x:Name="Amader" Content="AmaderFTP TV" Style="{StaticResource Compact}" Click="AmaderClick"
+              ToolTip="Load the public live channels configured in Media center"/>
       <CheckBox x:Name="Reconnect" Margin="16,0,0,0" DockPanel.Dock="Right" Click="ReconnectClick" Content="Auto reconnect"/>
       <CheckBox x:Name="Logos" DockPanel.Dock="Right" Content="Load logos" Click="LogosClick"
                 ToolTip="Only images hosted on the channel feed's own server are loaded."/>

@@ -157,6 +157,10 @@ public partial class MainWindow
             }
             if (header.HasItems) menu.Items.Add(header);
         }
+        Add(menu,"Media Center…",OpenMediaCenter);
+        Add(menu,"Component Manager…",ShowComponents);
+        Add(menu,"Playback controls…",PlaybackSettings);
+        Add(menu,"Go to time…    Ctrl+G",GoToTime);
         if (!_prefs.PrivateMode)
         {
             Add(menu,"Continue watching…",()=>ShowGallery(false));

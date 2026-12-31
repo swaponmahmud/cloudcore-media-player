@@ -50,6 +50,7 @@ public sealed partial class CinemaFace
     {
         var brush = id switch
         {
+            "wmp10" => G("04122A","112B6F","070C29"),
             "wmp11" => G("061225","0D4666","063347","071222"),
             "wmp12" => G("121C2B","17365C","0B1833"),
             "kmp" => G("111017","1C1923","0B0B10"),
@@ -57,7 +58,20 @@ public sealed partial class CinemaFace
             _ => G("0D254B","1964AF","074D9D","062357")
         };
         g.DrawRectangle(brush,null,new Rect(0,0,1300,746));
-        if (id=="wmp11")
+        if (id=="wmp10")
+        {
+            Light(g,722,376,706,446,"C30086E1");
+            Light(g,604,332,370,250,"AC635AF4");
+            for(int i=0;i<52;i++)
+            {
+                g.PushTransform(new RotateTransform((i-26)*1.12,650,373));
+                g.DrawGeometry(null,new Pen(B(i%8==0?"6C74EDFF":"3769BCFF"),2),
+                    Geometry.Parse("M-120,365 Q375,64 646,364 T1420,377"));
+                g.Pop();
+            }
+            Light(g,1003,520,300,175,"5C27C6FB");
+        }
+        else if (id=="wmp11")
         {
             Light(g,911,221,816,462,"951BB3CE");
             Light(g,394,362,452,448,"6E21D48D");
@@ -114,6 +128,7 @@ public sealed partial class CinemaFace
     {
         switch(id)
         {
+            case "wmp10":
             case "wmp11":
                 Light(g,650,338,239,229,"70BAF8FF");
                 g.DrawEllipse(G("DDF6FF","72D8F4","12477C"),new Pen(B("153857"),3),new(650,345),141,141);

@@ -26,6 +26,7 @@ public partial class MainWindow
     private void AddTvTools(ContextMenu menu)
     {
         Add(menu, "Channels and TV guide…", OpenTv);
+        Add(menu, "AmaderFTP live TV…", OpenProviderTv);
         if (_tvTuned == null) return;
         Add(menu, "Previous channel    ←", () => TvKey(Key.Left));
         Add(menu, "Next channel    →", () => TvKey(Key.Right));
@@ -33,10 +34,13 @@ public partial class MainWindow
         Add(menu, _tvStatus, () => Notice(_tvStatus));
     }
 
-    private void OpenTv()
+    private void OpenTv() => ShowTvGuide(false);
+
+    private void ShowTvGuide(bool provider)
     {
         if (_tvWindow != null) { _tvWindow.Activate(); return; }
-        var window = new TvWindow(_television, _tvTuned, ToggleRecording) { Owner = this };
+        var window = new TvWindow(_television, _tvTuned, ToggleRecording) { Owner = this, ProviderUrl = _providers.Television };
+        if (provider) window.Loaded += async (_, _) => await window.LoadProvider();
         _tvWindow = window;
         window.SetStatus(_tvStatus, _tvTuned != null, _tvCapture != null);
         try

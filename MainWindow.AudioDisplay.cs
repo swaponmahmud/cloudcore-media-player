@@ -138,7 +138,7 @@ public partial class MainWindow
         actions.Children.Add(MusicButton("Open LRC", () =>
         {
             var open = new OpenFileDialog { Title = "Open synchronized lyrics", Filter = "LRC lyrics|*.lrc" };
-            if (open.ShowDialog(dialog) == true) LoadLyrics(open.FileName);
+            if (open.ShowDialog(dialog) == true) { CancelLyrics(); LoadLyrics(open.FileName); }
         }));
         actions.Children.Add(MusicButton("Play / pause", () => PlayPause(this, new RoutedEventArgs()), true));
         actions.Children.Add(MusicButton("Next", () => Move(1)));
@@ -174,6 +174,7 @@ public partial class MainWindow
         try { _spectrum = new MusicSpectrum(_engine, item, Surface.Handle); }
         catch (InvalidOperationException) { _spectrum = null; }
         string path = Path.ChangeExtension(item.Source, ".lrc");
+        if (!File.Exists(path) && !_prefs.PrivateMode) path = TimedLyrics.Cache(item.Source);
         if (File.Exists(path)) LoadLyrics(path);
         else _lyricCurrent!.Text = "Open an LRC file or place it beside the song with the same name.";
     }

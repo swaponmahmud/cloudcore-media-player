@@ -1,3 +1,27 @@
+# Cloud Core Media Player 4.0.0 Preview 1
+
+**Windows x64 · Pre-release · Publisher: CloudCoreSoft**
+
+[Download Setup.exe](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/Setup.exe) · [Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/CCPlayer-4.0.0-win-x64-portable.zip) · [Setup checksum](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/Setup.exe.sha256)
+
+### New in 4.0.0
+
+- **Playback controls** — Click to pause or resume a video. Double-click for fullscreen. Enable ten-second skips at the edges, set the volume step or add neighboring videos in folder order. Use Ctrl + wheel for zoom, Shift + wheel for brightness and Ctrl + G to jump to a time.
+- **Pro audio** — Adjust 31 independent bands, bass, treble, preamp, stereo balance, night compression and dialogue clarity. Select an audio device connected to Windows, including Bluetooth. Optional LRCLIB lookup downloads synchronized lyrics using song metadata.
+- **Appearance** — Modern Glass Pro, Black & Gold Premium, WMP 10 and Sony Walkman Classic. The designer saves a custom photo, opacity, colors, title size and layout.
+- **Components** — Install, update or remove FFmpeg, Whisper CLI, the multilingual Tiny model, RNNoise and Real-ESRGAN. Check progress or cancel. Component updates are opt-in.
+- **Media Center** — Browse AmaderFTP covers and categories, search movies, open Live TV and detect configured services. Scan a local QR code to pair the phone remote.
+
+### Install or update
+
+Close CC Player and run Setup.exe. Setup checks Microsoft .NET Desktop Runtime 10 x64 and downloads the verified prerequisite when needed. From 3.0.1 or another recent version, open **About → Include pre-releases → Check for updates → Download update → Install update**. For portable use, extract the ZIP to a writable folder, preserve the Profile folder and install the runtime separately.
+
+### Preview limitations
+
+The package is unsigned. Windows 11 and clean Windows installations with and without the runtime still need testing. Live AmaderFTP access depends on the ISP. Tests used simulated server replies and a QR reference matrix. A live ISP session, physical phone pairing, Bluetooth listening and GPU upscaling still need device checks. Optional downloads require internet access. Real-ESRGAN requires Vulkan.
+
+See [Features](Features.md), [Appearance](Look.md), [Network](Network.md) and [Component Manager](Components.md).
+
 # Cloud Core Media Player 3.0.1 Preview 1
 
 **Windows x64 · Pre-release · Publisher: CloudCoreSoft**

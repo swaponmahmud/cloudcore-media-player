@@ -23,6 +23,7 @@ public partial class TvWindow : Window
     private bool _updating;
     private int _minute = -1;
     internal TvChannel? Selection => (Stations.SelectedItem as TvRow)?.Channel;
+    internal string ProviderUrl { get; init; } = new MediaServers().Television;
 
     internal TvWindow(TvLibrary library, TvChannel? current, Action record)
     {
@@ -138,6 +139,8 @@ public partial class TvWindow : Window
     }
 
     private async void ReadChannels(object sender, RoutedEventArgs e) => await LoadSource(false);
+    private async void AmaderClick(object sender, RoutedEventArgs e) => await LoadProvider();
+    internal Task LoadProvider() => LoadSource(false, provider: true);
     private async void ReadGuide(object sender, RoutedEventArgs e) => await LoadSource(true);
     private async void OpenFile(object sender, RoutedEventArgs e)
     {
@@ -150,15 +153,26 @@ public partial class TvWindow : Window
             await LoadSource(Path.GetExtension(picker.FileName).ToLowerInvariant() is ".xml" or ".xmltv" or ".gz", picker.FileName);
     }
 
-    private async Task LoadSource(bool guide, string? path = null)
+    private async Task LoadSource(bool guide, string? path = null, bool provider = false)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_closing.Token);
         timeout.CancelAfter(TimeSpan.FromSeconds(45));
         var token = timeout.Token;
-        Endpoint.IsEnabled = LoadList.IsEnabled = LoadGuide.IsEnabled = Browse.IsEnabled = false;
+        Amader.IsEnabled = Endpoint.IsEnabled = LoadList.IsEnabled = LoadGuide.IsEnabled = Browse.IsEnabled = false;
         Message.Text = guide ? "Loading TV guide…" : "Loading channels…";
         try
         {
+            if (provider)
+            {
+                Message.Text = "Connecting to AmaderFTP TV…";
+                var stations = await ProviderCatalog.Live(MediaServers.Endpoint(ProviderUrl), token);
+                token.ThrowIfCancellationRequested();
+                _library.SetChannels(stations);
+                _logos.Clear();
+                SetFilters(null);
+                Message.Text = "AmaderFTP TV · Double-click a channel to play. Change the feed in Media center → Sources.";
+                return;
+            }
             Uri? url = path == null ? TvFeed.WebAddress(Endpoint.Text) : null;
             var bytes = await TvFeed.ReadAsync(url, path, guide, token);
             if (guide)
@@ -181,14 +195,15 @@ public partial class TvWindow : Window
             if (url != null) Endpoint.Clear();
         }
         catch (OperationCanceledException) { Message.Text = "Loading cancelled or timed out. Please try again."; }
-        catch (InvalidDataException) { Message.Text = guide ? "Use valid XMLTV or XMLTV.gz with start and stop times." :
+        catch (InvalidDataException) { Message.Text = provider ? "No playable channels. Check your ISP access or change the TV feed in Media center → Sources." : guide ? "Use valid XMLTV or XMLTV.gz with start and stop times." :
             "Use a direct HTTP(S) M3U, M3U8 or JSON feed URL, or open a supported list file."; }
         catch (Exception ex) when (ex is IOException or HttpRequestException or UnauthorizedAccessException or JsonException
             or XmlException or ArgumentException or FormatException or InvalidOperationException or NotSupportedException)
         {
-            Message.Text = "Could not load the feed. Check its format, size, direct URL and connection.";
+            Message.Text = provider ? "AmaderFTP TV unavailable. Connect to your ISP network or check the URL in Media center → Sources."
+                : "Could not load the feed. Check its format, size, direct URL and connection.";
         }
-        finally { Endpoint.IsEnabled = LoadList.IsEnabled = LoadGuide.IsEnabled = Browse.IsEnabled = true; }
+        finally { Amader.IsEnabled = Endpoint.IsEnabled = LoadList.IsEnabled = LoadGuide.IsEnabled = Browse.IsEnabled = true; }
     }
 
     private void LogosClick(object sender, RoutedEventArgs e)

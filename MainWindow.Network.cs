@@ -145,6 +145,7 @@ public partial class MainWindow
 
     private void NetworkTick()
     {
+        CheckProviderNetwork();
         if (_tvJobs.Count == 0 || _engine == null || Environment.TickCount64 < _nextJobCheck) return;
         _nextJobCheck = Environment.TickCount64 + 1000;
         var now = DateTimeOffset.Now;
@@ -177,6 +178,7 @@ public partial class MainWindow
 
     private void NetworkClosing()
     {
+        EndProviderNetwork();
         _shareWindow?.Close();
         _qualityWindow?.Close();
         foreach (var job in _tvJobs) job.Capture?.Dispose();

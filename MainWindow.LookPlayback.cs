@@ -79,7 +79,7 @@ public partial class MainWindow
 
     private void ShowHud(string glyph,string label,double progress)
     {
-        if(!IsLoaded || !IsVisible || !IsActive || WindowState==WindowState.Minimized ||
+        if(!IsLoaded || !IsVisible || (!IsActive && !OwnedWindows.OfType<Window>().Any(w=>w.IsActive)) || WindowState==WindowState.Minimized ||
             Stage.ActualWidth<256 || Stage.ActualHeight<85 || IsPhone) return;
         if(_hud==null)
         {
@@ -103,10 +103,19 @@ public partial class MainWindow
         }
         _hudText!.Text=label;
         _hudGlyph!.Text=glyph;
-        _hudLevel!.Width=210*Math.Clamp(progress,0,1);
+        double target = 210*Math.Clamp(progress,0,1);
+        double start = _hud.IsOpen ? _hudLevel!.ActualWidth : 0;
+        _hudLevel!.BeginAnimation(WidthProperty,new DoubleAnimation(start,target,TimeSpan.FromMilliseconds(150))
+            { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
         _hud.HorizontalOffset=(Stage.ActualWidth-244)/2;
         _hud.VerticalOffset=Math.Clamp(Stage.ActualHeight*.09,9,60);
         _hudExpires=Environment.TickCount64+1100;
+        if (!_hud.IsOpen)
+        {
+            var motion = new TranslateTransform();
+            _hud.Child.RenderTransform = motion;
+            motion.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(-7,0,TimeSpan.FromMilliseconds(140)));
+        }
         _hud.IsOpen=true;
         _hud.Child.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,0,TimeSpan.FromMilliseconds(190))
             { BeginTime=TimeSpan.FromMilliseconds(900) });

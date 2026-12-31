@@ -1,0 +1,120 @@
+<Window x:Class="CloudCoreMediaPlayer.MediaCenterWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="AmaderFTP · CC Player" Style="{StaticResource BaseWindow}" Icon="../Assets/Player.ico"
+    Width="1040" Height="824" MinWidth="800" MinHeight="560" WindowStartupLocation="CenterOwner"
+    MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}" ShowInTaskbar="False">
+  <Window.Resources>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0C1522"/>
+      <Setter Property="BorderBrush" Value="#425875"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Height" Value="36"/>
+    </Style>
+    <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource Secondary}">
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Margin" Value="6,0,0,0"/>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Frame" Background="#17283B" BorderBrush="#233B52" BorderThickness="2" CornerRadius="9"
+                    Padding="5" Margin="0,0,11,12">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#629BBF"/></Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="Frame" Property="Background" Value="#154047"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="23,18,23,18">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel>
+      <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+        <Button Content="Library" Style="{StaticResource Tool}" Click="OpenLibrary"/>
+        <Button Content="Servers" Style="{StaticResource Tool}" Click="OpenDirectory" ToolTip="Servers published by AmaderFTP"/>
+        <Button Content="Live TV" Style="{StaticResource Tool}" Click="Live"/>
+        <Button Content="Sources" Style="{StaticResource Tool}" Click="EditSources"/>
+      </WrapPanel>
+      <StackPanel>
+        <TextBlock FontSize="23" FontWeight="SemiBold"><Run Foreground="{StaticResource Accent}">AmaderFTP</Run>  ·  Media center</TextBlock>
+        <TextBlock x:Name="Presence" Margin="0,5,0,0" FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Grid.Row="1" x:Name="SettingsPanel" Visibility="Collapsed" Background="#16283C" CornerRadius="8" Margin="0,14,0,0" Padding="15">
+      <StackPanel>
+        <TextBlock Text="Public movie catalog or direct feed" Margin="0,0,0,6"/>
+        <TextBox x:Name="MovieUrl" AutomationProperties.Name="Movie catalog URL" MaxLength="8192" IsUndoEnabled="False"/>
+        <TextBlock Text="Live TV channel feed" Margin="0,10,0,6"/>
+        <TextBox x:Name="TvUrl" AutomationProperties.Name="TV feed URL" MaxLength="8192" IsUndoEnabled="False"/>
+        <CheckBox x:Name="Detect" Foreground="{StaticResource Ink}" Margin="0,12,0,5"
+                  Content="Check the two configured servers on launch and when the network changes"/>
+        <TextBlock Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,8"
+                   Text="Use trusted public URLs. Custom query strings and private-session changes last until exit. Automatic checks are off in private mode."/>
+        <WrapPanel>
+          <Button Content="Save sources" Style="{StaticResource Action}" Click="SaveSources" Height="36"/>
+          <Button Content="Reset fields" Style="{StaticResource Tool}" Click="ResetSources"/>
+          <Button Content="Cancel" Style="{StaticResource Tool}" Click="EditSources"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <DockPanel Grid.Row="2" Margin="0,16,0,15">
+      <Button x:Name="Back" Content="‹  Back" Style="{StaticResource Tool}" Margin="0,0,10,0" Click="GoBack" Visibility="Collapsed"/>
+      <Button x:Name="Refresh" DockPanel.Dock="Right" Content="Reload" Style="{StaticResource Tool}" Click="Reload"/>
+      <ComboBox x:Name="Categories" DockPanel.Dock="Right" Width="174" Margin="10,0,0,0" VerticalContentAlignment="Center"
+                AutomationProperties.Name="Category" SelectionChanged="CategoryChanged" MaxDropDownHeight="300"/>
+      <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,9,0"/>
+      <TextBox x:Name="Search" MaxLength="160" AutomationProperties.Name="Search title, year or category" TextChanged="SearchChanged"/>
+    </DockPanel>
+    <Grid Grid.Row="3">
+      <TextBlock x:Name="Empty" FontSize="17" Foreground="{StaticResource Muted}" TextAlignment="Center"
+                 TextWrapping="Wrap" MaxWidth="490" VerticalAlignment="Center"/>
+      <ListBox x:Name="Movies" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               ScrollViewer.CanContentScroll="False" Background="Transparent" SelectionChanged="Selected"
+               MouseDoubleClick="ActivateCard" PreviewKeyDown="KeyPressed" AutomationProperties.Name="Library entries">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Width="161" ToolTip="{Binding Label}">
+              <Grid Height="194">
+                <Border CornerRadius="5" Background="#213B55">
+                  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding Initial}" FontSize="54" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource Accent}"/>
+                    <TextBlock Text="{Binding Category}" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="145" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+                <Image Stretch="UniformToFill" Loaded="LoadCover" DataContextChanged="CoverChanged"/>
+              </Grid>
+              <TextBlock Text="{Binding Label}" Margin="5,8,4,3" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding Subtitle}" Margin="5,0,4,3" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <TextBlock x:Name="Status" Grid.Row="4" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,9,0,10" AutomationProperties.LiveSetting="Polite"/>
+    <DockPanel Grid.Row="5">
+      <Button x:Name="Action" DockPanel.Dock="Right" Content="Play" MinWidth="116" Style="{StaticResource Action}" Click="Play" IsEnabled="False"/>
+      <Button x:Name="Previous" Content="Previous" Style="{StaticResource Tool}" Margin="0" Click="Earlier" IsEnabled="False"/>
+      <TextBlock x:Name="Page" VerticalAlignment="Center" Margin="14,0,8,0"/>
+      <Button x:Name="Next" Content="Next" Style="{StaticResource Tool}" Click="Later" IsEnabled="False"/>
+      <TextBlock x:Name="Heading" Margin="14,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+    </DockPanel>
+  </Grid>
+</Window>

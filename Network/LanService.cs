@@ -164,7 +164,7 @@ internal sealed class PhoneRemote(Action<string> perform)
         lock (_gate)
         {
             long now = Environment.TickCount64;
-            if (Expired || now < _blockedUntil || command is not ("toggle" or "previous" or "next" or "louder" or "quieter" or "mute" or "back" or "forward")) return false;
+            if (Expired || now < _blockedUntil || command is not ("pair" or "toggle" or "previous" or "next" or "louder" or "quieter" or "mute" or "back" or "forward")) return false;
             if (code.Length != 8 || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(code), Encoding.ASCII.GetBytes(Code)))
             {
                 if (++_failed >= 5) { _blockedUntil = now + 60000; _failed = 0; }
@@ -173,7 +173,7 @@ internal sealed class PhoneRemote(Action<string> perform)
             if (now - _last < 150) return false;
             _last = now;
             _failed = 0;
-            perform(command);
+            if (command != "pair") perform(command);
             return true;
         }
     }
@@ -198,12 +198,21 @@ internal sealed class PhoneRemote(Action<string> perform)
         <p role="status">Enter the code on your PC, then choose a control.</p></main>
         <script>
         const pin=document.querySelector('input'),msg=document.querySelector('p');
+        async function send(command) {
+          const r=await fetch('/control',{method:'POST',headers:{'X-CC-Pair':pin.value},body:command});
+          return r.ok;
+        }
+        if(/^#[0-9]{8}$/.test(location.hash)){
+          pin.value=location.hash.slice(1);
+          history.replaceState(null,'',location.pathname);
+          send('pair').then(ok=>msg.textContent=ok?'Paired · Choose a control.':'Pairing failed. Check the code on your PC.')
+            .catch(()=>msg.textContent='Remote unavailable. Check the PC connection.');
+        }
         for(const b of document.querySelectorAll('button'))b.onclick=async()=>{
           if(!b.value){pin.value='';msg.textContent='Code cleared.';return}
           if(!/^[0-9]{8}$/.test(pin.value)){msg.textContent='Enter the 8-digit pairing code.';return}
           try{
-            let r=await fetch('/control',{method:'POST',headers:{'X-CC-Pair':pin.value},body:b.value});
-            msg.textContent=r.ok?'Sent · '+b.textContent:'Check the code. After five failures wait one minute.';
+            msg.textContent=await send(b.value)?'Sent · '+b.textContent:'Check the code. After five failures wait one minute.';
           }catch{msg.textContent='Remote offline. Check the PC and Wi-Fi connection.'}
         }
         </script></html>

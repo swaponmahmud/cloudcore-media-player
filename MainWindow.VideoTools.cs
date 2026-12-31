@@ -231,8 +231,10 @@ public partial class MainWindow
             Notice("Could not initialize the requested video orientation.");
             return false;
         }
+        DropIncoming();
         _engine?.Dispose();
         _engine = replacement;
+        ConfigureSound(replacement);
         _rotation = rotation;
         ApplyEqualizer();
         return true;

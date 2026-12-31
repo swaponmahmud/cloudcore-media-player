@@ -80,8 +80,8 @@ public partial class MainWindow
     private float _preamp;
     private bool _eqEnabled = true;
     private readonly Dictionary<string, Size> _sizes = [];
-    private bool IsModern => SkinId is "modern" or "custom";
-    private bool IsPhone => SkinId is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman" or "wsz";
+    private bool IsModern => SkinId is "modern" or "custom" or "gold";
+    private bool IsPhone => SkinId is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman" or "wsz" or "sony";
     private static Visibility Vis(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
     private void RefreshSkin()
     {
@@ -110,7 +110,7 @@ public partial class MainWindow
             _movie = video ? new MovieControls(SkinId,SkinCommand) : null;
             MovieHeader.Child = _movie?.Header;
             MovieTransport.Child = _movie?.Transport;
-            if (IsPhone || old?.Id is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman" or "wsz") SetList(false);
+            if (IsPhone || old?.Id is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman" or "wsz" or "sony") SetList(false);
             Frame.BorderBrush = PlayerSkin.Paint(SkinId switch {
                 "classic"=>"#164CC0", "divx"=>"#555555", "dvd"=>"#6A6A6A", "modern"=>"#2C394B", _=>"#101015" });
             Frame.Background = PlayerSkin.Paint(SkinId switch { "classic"=>"#053EBB", "divx"=>"#FFFFFF", _=>"#000000" });
@@ -126,6 +126,7 @@ public partial class MainWindow
         var preferred = SkinId switch
         {
             "wsz" => new Size(550,232),
+            "sony" => new Size(600,366), "wmp10" => new Size(960,704),
             "winamp" => new Size(500,632), "ultra" => new Size(360,640), "jukebox" => new Size(420,560),
             "classic" => new Size(520,590), "divx" => new Size(786,548), "dvd" => new Size(1066,714),
             "wmp11" => new Size(960,702), "wmp12" => new Size(960,656), "real" => new Size(960,684),
@@ -159,6 +160,7 @@ public partial class MainWindow
         var min = _fullscreen || _pictureInPicture ? new Size() : SkinId switch
         {
             "wsz"=>new Size(330,140),
+            "sony"=>new Size(420,256), "wmp10"=>new Size(665,410),
             "winamp"=>new Size(300,379),"ultra"=>new Size(234,416),"jukebox"=>new Size(240,320),
             "wmp11" or "wmp12" or "real" or "kmp" or "gom"=>new Size(690,400),
             "jet" or "aimp"=>new Size(460,220),"nokia" or "walkman"=>new Size(260,390),
@@ -191,8 +193,8 @@ public partial class MainWindow
             "wsz"=>Math.Clamp(w*.045,11,34),
             "winamp"=>Math.Clamp(w*.044,10,24), "ultra"=>18,"jukebox"=>Math.Clamp(w*.068,12,28),
             "classic"=>_movie!.Header.Height*.44, "dvd"=>_movie!.Header.Height*.48,
-            "jet" or "aimp" or "nokia" or "walkman"=>18,
-            "wmp11" or "real"=>_movie!.Header.Height*.5,
+            "jet" or "aimp" or "nokia" or "walkman" or "sony"=>18,
+            "wmp10" or "wmp11" or "real"=>_movie!.Header.Height*.5,
             "divx" or "kmp" or "gom" or "wmp12"=>_movie!.Header.Height-3, _=>49
         };
         double border = _fullscreen ? 0 : IsModern ? 6 : 3;

@@ -6,12 +6,15 @@ namespace CloudCoreMediaPlayer;
 
 internal sealed record PlayerSkin(string Id, string Name)
 {
-    internal static readonly PlayerSkin Modern = new("modern", "Modern Glass");
+    internal static readonly PlayerSkin Modern = new("modern", "Modern Glass Pro");
+    internal static readonly PlayerSkin Gold = new("gold", "Black & Gold Premium");
     internal static readonly PlayerSkin Imported = new("wsz", "Imported Winamp");
     internal static readonly PlayerSkin[] Video =
     [
         Modern,
+        Gold,
         new("classic", "WMP 9 Classic"),
+        new("wmp10", "WMP 10"),
         new("dvd", "PowerDVD 11"),
         new("divx", "DivX Classic"),
         new("wmp11", "WMP 11"),
@@ -24,6 +27,7 @@ internal sealed record PlayerSkin(string Id, string Name)
     internal static readonly PlayerSkin[] Audio =
     [
         Modern,
+        Gold,
         new("winamp", "Winamp Classic"),
         new("ultra", "PowerMP3"),
         new("jukebox", "LCG Jukebox"),
@@ -31,6 +35,7 @@ internal sealed record PlayerSkin(string Id, string Name)
         new("aimp", "AIMP"),
         new("nokia", "N-Series"),
         new("walkman", "Walkman"),
+        new("sony", "Sony Walkman Classic"),
         new("custom", "Custom")
     ];
     public static Brush Paint(string c)

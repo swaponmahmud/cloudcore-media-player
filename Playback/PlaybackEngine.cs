@@ -68,7 +68,12 @@ public sealed partial class PlaybackEngine : IDisposable
         finally { libvlc_media_release(media); }
         return libvlc_media_player_play(Player) == 0;
     }
-    public void Stop() => libvlc_media_player_stop(Player);
+    public void Stop()
+    {
+        if (_output != null) _output.Aborting = true;
+        libvlc_media_player_stop(Player);
+        if (_output != null) { _output.Reset(); _output.Aborting = false; }
+    }
     public void Pause(bool pause) => libvlc_media_player_set_pause(Player, pause ? 1 : 0);
     public void Seek(long milliseconds)
     {
@@ -77,6 +82,7 @@ public sealed partial class PlaybackEngine : IDisposable
     public bool Rate(float rate) => libvlc_media_player_set_rate(Player, rate) == 0;
     public void Volume(int volume, bool mute)
     {
+        if (_output != null) { _output.Level = mute ? 0 : Math.Clamp(volume,0,200); return; }
         libvlc_audio_set_volume(Player, Math.Clamp(volume, 0, 200));
         libvlc_audio_set_mute(Player, mute ? 1 : 0);
     }
@@ -154,6 +160,8 @@ public sealed partial class PlaybackEngine : IDisposable
             Stop();
             libvlc_media_player_release(_player);
             _player = 0;
+            _output?.Dispose();
+            _output = null;
         }
         if (_instance != 0) { libvlc_release(_instance); _instance = 0; }
     }

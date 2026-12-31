@@ -18,7 +18,7 @@ public sealed partial class CinemaFace : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         if (ActualWidth < 1 || ActualHeight < 1 || _id.Length == 0) return;
-        if (_id is "wmp11" or "wmp12" or "kmp" or "gom" or "real")
+        if (_id is "wmp10" or "wmp11" or "wmp12" or "kmp" or "gom" or "real")
         {
             DrawLegacy(dc);
             return;

@@ -13,7 +13,7 @@ namespace CloudCoreMediaPlayer;
 
 // Native coordinate spaces, scaled by MusicArt. All labels and control positions
 // follow the shared player state, including changes from media keys and menus.
-internal sealed class FreshDeck : Canvas
+internal sealed partial class FreshDeck : Canvas
 {
     private readonly Action<string, double> _send;
     private readonly List<Action<DeckState>> _refresh = [];
@@ -36,6 +36,7 @@ internal sealed class FreshDeck : Canvas
             "aimp" => (610, 340, "#FFAD35", "#F7F4F0"),
             "nokia" => (360, 540, "#AAF5FF", "#FFFFFF"),
             "walkman" => (360, 540, "#FF7626", "#FFF7EE"),
+            "sony" => (600, 366, "#FB9B3D", "#E1E5ED"),
             _ => throw new ArgumentException("Unknown music deck", nameof(id))
         };
         switch (id)
@@ -44,6 +45,7 @@ internal sealed class FreshDeck : Canvas
             case "aimp": Amber(); break;
             case "nokia": Mobile(); break;
             case "walkman": Pocket(); break;
+            case "sony": Cassette(); break;
         }
         Update(new DeckState());
     }

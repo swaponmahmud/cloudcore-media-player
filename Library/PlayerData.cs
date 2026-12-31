@@ -21,6 +21,12 @@ internal sealed class PlayerData
     public Dictionary<string,EpisodeRule> Rules { get; set; } = [];
     public Dictionary<string,Listening> Plays { get; set; } = [];
     public List<string> Screenshots { get; set; } = [];
+    public bool SingleClickPause { get; set; } = true;
+    public bool EdgeSeek { get; set; }
+    public bool QueueFolder { get; set; }
+    public int WheelStep { get; set; } = 5;
+    public SoundProfile ProSound { get; set; } = new();
+    public bool OnlineLyrics { get; set; }
     public bool AutoNext { get; set; } = true;
     public bool KeepQueue { get; set; } = true;
     public bool KeepHistory { get; set; } = true;
@@ -67,6 +73,8 @@ internal sealed class PlayerData
                 .Take(5000).ToDictionary();
             p.Screenshots = (p.Screenshots ?? []).Where(s=>!string.IsNullOrEmpty(s) && MediaFiles.IsLocalPath(s)
                 && s.EndsWith(".png",StringComparison.OrdinalIgnoreCase)).Take(200).ToList();
+            p.WheelStep = Math.Clamp(p.WheelStep, 1, 25);
+            (p.ProSound ??= new()).Validate();
             p.Volume = Math.Clamp(p.Volume, 0, 200);
             p.SubtitleSize = Math.Clamp(p.SubtitleSize, 12, 64);
             p.SubtitleHeight = Math.Clamp(p.SubtitleHeight, 0, 85);
@@ -107,6 +115,19 @@ internal sealed class PlayerData
     }
     [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int StrCmpLogicalW(string a, string b);
+    internal static List<string> FolderVideos(string path)
+    {
+        if (!Local(path) || MediaFiles.IsAudioFile(path)) return [];
+        try
+        {
+            var files = Directory.EnumerateFiles(Path.GetDirectoryName(path)!)
+                .Where(f => MediaFiles.VideoExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                .Take(10000).ToList();
+            files.Sort(StrCmpLogicalW);
+            return files;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return []; }
+    }
     internal static string? NextVideo(string path)
     {
         if (!Local(path) || MediaFiles.IsAudioFile(path)) return null;

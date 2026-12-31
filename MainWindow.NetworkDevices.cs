@@ -20,7 +20,11 @@ public partial class MainWindow
         var panel = new NetworkPanel(this, "Devices and phone remote",
             "Use only on trusted Wi-Fi. Connections use local HTTP without encryption. Closing this window stops all sharing. Your firewall settings are left unchanged.");
         var adapter = panel.Field("PC network address", new ComboBox { ItemsSource = interfaces, SelectedIndex = 0 });
-        panel.Note("Phone remote   ·   Open the displayed URL in your phone browser and enter the code. Only playback controls are available.");
+        panel.Note("Phone remote   ·   Scan the QR with your phone camera, or type the URL and code. Keep both private. Only playback controls are available.");
+        var pairing = new Image { Width = 185, Height = 185, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 8) };
+        System.Windows.Media.RenderOptions.SetBitmapScalingMode(pairing, System.Windows.Media.BitmapScalingMode.NearestNeighbor);
+        System.Windows.Automation.AutomationProperties.SetName(pairing, "Private phone pairing QR");
+        panel.Actions().Children.Add(pairing);
         var remoteStatus = panel.Note("Remote off");
         remoteStatus.FontSize = 17;
         var phoneRow = panel.Actions();
@@ -32,6 +36,8 @@ public partial class MainWindow
             control?.Dispose();
             control = null;
             remote = null;
+            pairing.Source = null;
+            pairing.Visibility = Visibility.Collapsed;
             remoteStatus.Text = "Remote off";
         }
         Command(phoneRow, "Start remote", () =>
@@ -51,6 +57,8 @@ public partial class MainWindow
                     });
                 });
                 control = new LanService(local, remote, null);
+                pairing.Source = PairingQr.Image(PairingQr.PairingLink(control.Url, remote.Code));
+                pairing.Visibility = Visibility.Visible;
                 remoteStatus.Text = $"{control.Url}    ·    Code {remote.Code}    ·    2 h";
             }
             catch (Exception) { StopRemote(); remoteStatus.Text = "Could not open this local address."; }

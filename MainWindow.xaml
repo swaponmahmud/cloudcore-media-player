@@ -17,7 +17,7 @@
       <Grid x:Name="Header" Height="54" Background="#101824">
         <Border BorderThickness="0,0,0,1" BorderBrush="#2496C6EB" IsHitTestVisible="False"/>
         <DockPanel LastChildFill="True" Margin="16,0,5,0">
-          <Image Width="28" Height="28" Source="{StaticResource Logo}"/>
+          <Image x:Name="HeaderLogo" Width="28" Height="28" Source="{StaticResource Logo}"/>
           <TextBlock VerticalAlignment="Center" Text="CC Player" FontSize="17" FontWeight="SemiBold" Margin="9,0,14,0"/>
           <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True">
             <Button x:Name="OpenTop" Visibility="Collapsed" Click="OpenMenu" ToolTip="Open media">
@@ -41,38 +41,45 @@
           <TextBlock x:Name="NowTitle" VerticalAlignment="Center" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" FontSize="13" Margin="0,0,14,0"/>
         </DockPanel>
       </Grid>
-      <Grid Grid.Row="1">
+      <Grid Grid.Row="1" x:Name="PictureArea">
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <Grid Grid.Column="1" x:Name="Stage" ClipToBounds="True" Background="#000" MouseLeftButtonDown="StageClick" MouseRightButtonUp="StageMenu">
           <Grid x:Name="Backdrop">
             <local:Scenery x:Name="Landscape" IsHitTestVisible="False"/>
             <Image x:Name="Wallpaper" Stretch="UniformToFill" Visibility="Collapsed" IsHitTestVisible="False"/>
+            <Image x:Name="DesignerPhoto" Stretch="UniformToFill" Visibility="Collapsed" IsHitTestVisible="False"/>
             <Border x:Name="WallpaperShade" Visibility="Collapsed" IsHitTestVisible="False"/>
             <local:CinemaFace x:Name="CinemaArt" Visibility="Collapsed" IsHitTestVisible="False"/>
             <Viewbox x:Name="MusicArt" Visibility="Collapsed" Stretch="Uniform"/>
             <Grid Margin="0,0,12,0" x:Name="WelcomePanel">
               <Grid.ColumnDefinitions><ColumnDefinition Width="7*"/><ColumnDefinition Width="88*"/><ColumnDefinition Width="5*"/></Grid.ColumnDefinitions>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" x:Name="Welcome">
-                <TextBlock x:Name="WelcomeTitle" Text="Cloud Core Media Player" FontSize="38" Foreground="#F5FAFF" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="466" HorizontalAlignment="Left"/>
+                <TextBlock x:Name="WelcomeTitle" Text="Cloud Core Media Player" FontSize="40" Foreground="#F5FAFF" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="510" HorizontalAlignment="Left"/>
                 <TextBlock x:Name="WelcomeHint" Text="Drop video, audio or a playlist here" Margin="1,9,0,28" FontSize="17" Foreground="#BBCCDE" Opacity=".76"/>
-                <StackPanel Orientation="Horizontal" x:Name="WelcomeButtons">
-                  <Button x:Name="FileButton" Style="{StaticResource Action}" Height="46" Padding="22,0" Click="OpenFiles" ToolTip="Open files (Ctrl+O)">
+                <WrapPanel Orientation="Horizontal" x:Name="WelcomeButtons">
+                  <Button x:Name="FileButton" Style="{StaticResource Action}" Height="46" Padding="18,0" Margin="0,0,10,8" Click="OpenFiles" ToolTip="Open files (Ctrl+O)">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E5;" FontSize="17" VerticalAlignment="Center" Margin="0,0,9,0"/>
                       <TextBlock x:Name="OpenText" Text="Open files"/>
                     </StackPanel>
                   </Button>
-                  <Button x:Name="UrlButton" Style="{StaticResource Secondary}" Height="46" Padding="22,0" Margin="12,0,0,0" Click="OpenStream" ToolTip="Open stream (Ctrl+U)">
+                  <Button x:Name="UrlButton" Style="{StaticResource Secondary}" Height="46" Padding="18,0" Margin="0,0,10,8" Click="OpenStream" ToolTip="Open stream (Ctrl+U)">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE71B;" FontSize="16" VerticalAlignment="Center" Margin="0,0,9,0"/>
                       <TextBlock x:Name="StreamText" Text="Open stream"/>
                     </StackPanel>
                   </Button>
-                </StackPanel>
+                  <Button x:Name="MediaCenterButton" Style="{StaticResource Secondary}" Height="46" Padding="18,0" Margin="0,0,0,8" Click="ShowMediaCenter" ToolTip="Media Center">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A9;" FontSize="16" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                      <TextBlock Text="Media Center"/>
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
               </StackPanel>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" x:Name="AudioCard" Visibility="Collapsed">
                 <Border Width="72" Height="72" HorizontalAlignment="Left" CornerRadius="18" Background="#263BDEC8" BorderBrush="#6758E6CB" BorderThickness="1">
-                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8D6;" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="33" Foreground="{StaticResource Accent}"/>
+                  <TextBlock x:Name="AudioBadge" FontFamily="Segoe MDL2 Assets" Text="&#xE8D6;" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="33" Foreground="{StaticResource Accent}"/>
                 </Border>
                 <TextBlock x:Name="AudioTitle" FontSize="30" FontWeight="SemiBold" Margin="0,18,0,6" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="AudioDetails" Foreground="#C6DBEA" FontSize="15"/>
@@ -121,7 +128,7 @@
         </Border>
       </Grid>
       <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#3694BDE6" Background="#101824" x:Name="Controls">
-        <StackPanel Margin="22,10,22,16">
+        <StackPanel x:Name="ControlRack" Margin="22,10,22,16">
           <TextBlock x:Name="Status" Foreground="#FAD59A" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="3,0,3,4" Visibility="Collapsed"/>
           <DockPanel>
             <TextBlock x:Name="Elapsed" Text="00:00" FontSize="12" Foreground="#C5D1E2" VerticalAlignment="Center"/>

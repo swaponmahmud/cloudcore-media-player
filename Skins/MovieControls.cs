@@ -33,6 +33,7 @@ internal sealed partial class MovieControls
         {
             case "classic": Classic(); break;
             case "dvd": Dvd(); break;
+            case "wmp10": Royale(); break;
             case "wmp11": Vista(); break;
             case "wmp12": Aero(); break;
             case "kmp": Carbon(); break;

@@ -46,6 +46,13 @@ public partial class MainWindow
 
     private void AudioToolsTick()
     {
+        if (_active && _engine?.StereoFailed == true)
+        {
+            _prefs.ProSound.Enabled = false;
+            _prefs.ProSound.Output = "";
+            ReloadPlayback(_rotation);
+            Notice("Stereo output disconnected. Switched to Windows default audio.", 6500);
+        }
         if (_sleepAt > 0 && Environment.TickCount64 >= _sleepAt)
         {
             _sleepAt = 0;
@@ -80,6 +87,8 @@ public partial class MainWindow
 
     internal void AddAudioTools(ContextMenu menu)
     {
+        Add(menu, "31-band EQ & output…", ShowSound);
+        Add(menu, "Automatic lyrics…", LyricsOptions, _prefs.OnlineLyrics);
         Add(menu, "Music library…", ShowMusicLibrary);
         AddCollectionTools(menu);
         AddLiveEffects(menu);
