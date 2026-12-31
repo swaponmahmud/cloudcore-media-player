@@ -50,14 +50,17 @@ internal static partial class Program
         var asset = new { name = "Setup.exe", size = bytes.Length, state = "uploaded", browser_download_url = url,
             digest = "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes)) };
         var json = JsonSerializer.Serialize(new[] { new { tag_name = tag, draft = false, prerelease = true, assets = new[] { asset } } });
+        int downloads = 0;
         using var http = new HttpClient(new FakeGitHub
         {
-            Reply = uri => new(HttpStatusCode.OK)
+            Reply = uri =>
             {
-                Content = uri == url ? new ByteArrayContent(bytes) : new StringContent(json)
+                if (uri != url) return new(HttpStatusCode.OK) { Content = new StringContent(json) };
+                if (++downloads <= GitHubUpdates.Attempts) throw new TaskCanceledException("Simulated timeout");
+                return new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
             }
         });
-        var about = new AboutWindow(new GitHubUpdates(http), new Version(1, 2, 6))
+        var about = new AboutWindow(new GitHubUpdates(http, TimeSpan.FromMilliseconds(8)), new Version(1, 2, 6))
         {
             ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000,
             WindowStartupLocation = WindowStartupLocation.Manual
@@ -82,6 +85,14 @@ internal static partial class Program
             WaitFor(() => (string)about.UpdateButton.Content == "Download update");
             Check(about.UpdateStatus.Text.Contains(version) && about.ReleaseLink.NavigateUri.AbsoluteUri.EndsWith(tag),
                 "About displays the new version and release link");
+            Check(about.BrowserDownload.IsVisible && about.DownloadLink.NavigateUri.AbsoluteUri == url,
+                "About offers the selected installer in the browser");
+            Click();
+            WaitFor(() => (string)about.UpdateButton.Content == "Download update");
+            Check(downloads == 3 && about.UpdateStatus.Text.Contains("timed out") &&
+                about.BrowserDownload.IsVisible && about.DownloadLink.NavigateUri.AbsoluteUri == url,
+                "About keeps manual download available after three timeouts");
+            Render(about, "about-retry");
             Click();
             WaitFor(() => (string)about.UpdateButton.Content != "Cancel", 30000);
             Check((string)about.UpdateButton.Content == "Install update" && about.IsVisible,
@@ -92,6 +103,7 @@ internal static partial class Program
 
     private static async Task TestUpdates(string dir)
     {
+        await TestUpdateRetries(dir);
         const string repo = "swaponmahmud/cloudcore-media-player";
         const string feed = $"https://api.github.com/repos/{repo}/releases?per_page=100";
         const string downloads = $"https://github.com/{repo}/releases/download/";
@@ -106,7 +118,7 @@ internal static partial class Program
             string name = "Setup.exe") => new
         {
             tag_name = tag, draft, prerelease = tag.Contains("-preview."),
-            assets = new[] { new { name, state = "uploaded", size = bytes.Length,
+            assets = new[] { new { id = 49172L, name, state = "uploaded", size = bytes.Length,
                 digest = digest ?? "sha256:" + hash, browser_download_url = url ?? $"{downloads}{tag}/{name}" } }
         };
         static async Task Reject<T>(Func<Task> action, string label) where T : Exception
@@ -139,6 +151,33 @@ internal static partial class Program
         await Reject<InvalidDataException>(() => Find(false, Release(stable, digest: "sha256:123")), "bad digest");
         await Reject<InvalidDataException>(() => Find(false, Release(stable, url: $"{downloads}v1.1.1/Setup.exe")),
             "asset must match the advertised tag");
+
+        int calls = 0;
+        using (var alternate = new HttpClient(new FakeGitHub
+        {
+            Reply = uri => ++calls switch
+            {
+                1 or 2 when uri == update!.Download => new(HttpStatusCode.GatewayTimeout),
+                3 when uri == $"https://api.github.com/repos/{repo}/releases/assets/49172" =>
+                    new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) },
+                _ => throw new InvalidOperationException("Unexpected GitHub fallback request.")
+            }
+        }))
+        {
+            await new GitHubUpdates(alternate, TimeSpan.Zero).DownloadAsync(update!,path,null,CancellationToken.None);
+            Check(calls == 3 && File.ReadAllBytes(path).SequenceEqual(bytes), "third attempt uses selected GitHub asset ID");
+            File.Delete(path);
+        }
+        int feedCalls = 0;
+        using (var interrupted = new HttpClient(new FakeGitHub
+        {
+            Reply = _ => ++feedCalls == 1 ? throw new TaskCanceledException() :
+                new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(new[] { Release(stable) })) }
+        }))
+        {
+            var found = await new GitHubUpdates(interrupted, TimeSpan.Zero).CheckAsync(installed, true, CancellationToken.None);
+            Check(feedCalls == 2 && found?.Tag == stable, "recover from an interrupted GitHub feed check");
+        }
 
         const string cdn = "https://release-assets.githubusercontent.com/download?token=example";
         string location = cdn;

@@ -57,6 +57,8 @@ public partial class AboutWindow : Window
         _installer?.Dispose();
         _installer = null;
         _available = null;
+        BrowserDownload.Visibility = Visibility.Collapsed;
+        DownloadLink.NavigateUri = null;
         UpdateButton.Content = MainWindow.T("Check for updates");
         UpdateStatus.Text = "Check GitHub for a newer version of CC Player.";
         ReleaseLink.NavigateUri = new Uri(GitHubUpdates.Releases);
@@ -84,14 +86,13 @@ public partial class AboutWindow : Window
         }
 
         var release = _available;
-        using var operation = new CancellationTokenSource(release == null ? TimeSpan.FromSeconds(25) : TimeSpan.FromMinutes(15));
         using var cancel = new CancellationTokenSource();
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(operation.Token, cancel.Token);
         _operation = cancel;
         IncludePreviews.IsEnabled = false;
         UpdateButton.Content = MainWindow.T("Cancel");
         UpdateProgress.Value = 0;
-        UpdateProgress.IsIndeterminate = release == null;
+        UpdateProgress.IsIndeterminate = true;
+        BrowserDownload.Visibility = Visibility.Collapsed;
         UpdateProgress.Visibility = Visibility.Visible;
         UpdateInstaller? pending = null;
         try
@@ -100,14 +101,15 @@ public partial class AboutWindow : Window
             {
                 UpdateStatus.Text = "Checking GitHub for updates…";
                 bool previews = IncludePreviews.IsChecked == true;
-                var next = await _updates.CheckAsync(_installed, previews, linked.Token);
-                linked.Token.ThrowIfCancellationRequested();
+                var next = await _updates.CheckAsync(_installed, previews, cancel.Token);
+                cancel.Token.ThrowIfCancellationRequested();
                 _available = next;
                 if (next == null)
                     UpdateStatus.Text = previews ? "Your version is up to date." : "No newer stable version is available.";
                 else
                 {
                     ReleaseLink.NavigateUri = new Uri(next.Page);
+                    DownloadLink.NavigateUri = new Uri(next.Download);
                     string label = next.IsPreview ? "pre-release" : "stable";
                     UpdateStatus.Text = $"Version {next.Version} ({label}) is available. Download size is {next.Size / 1048576d:F1} MiB.";
                 }
@@ -118,21 +120,29 @@ public partial class AboutWindow : Window
                 var progress = new Progress<int>(percent =>
                 {
                     if (_operation != cancel || cancel.IsCancellationRequested) return;
+                    UpdateProgress.IsIndeterminate = false;
                     UpdateProgress.Value = percent;
                     UpdateStatus.Text = percent < 100 ? $"Downloading version {release.Version} from GitHub… {percent}%"
                         : "Checking the SHA-256 checksum and installer details…";
                 });
+                var retrying = new Progress<int>(attempt =>
+                {
+                    if (_operation != cancel || cancel.IsCancellationRequested) return;
+                    UpdateStatus.Text = $"Connection interrupted. Retrying download ({attempt}/{GitHubUpdates.Attempts})…";
+                });
                 pending = new UpdateInstaller();
-                await pending.PrepareAsync(_updates, release, progress, linked.Token);
-                linked.Token.ThrowIfCancellationRequested();
+                await pending.PrepareAsync(_updates, release, progress, cancel.Token, retrying);
+                cancel.Token.ThrowIfCancellationRequested();
                 _installer = pending;
                 pending = null;
                 UpdateStatus.Text = $"Version {release.Version} passed the checksum check. Save your playlist first. Install update opens Windows Setup and closes CC Player.";
             }
         }
-        catch (OperationCanceledException)
+        catch (Exception ex) when (ex is OperationCanceledException or TimeoutException)
         {
-            UpdateStatus.Text = cancel.IsCancellationRequested ? "Cancelled. No changes were made." : "The request timed out. Please retry.";
+            UpdateStatus.Text = cancel.IsCancellationRequested ? "Cancelled. No changes were made."
+                : release == null ? "GitHub did not respond. Retry the check or view releases on GitHub."
+                : $"Download timed out after {GitHubUpdates.Attempts} attempts. Retry or choose Download in browser.";
         }
         catch (HttpRequestException ex)
         {
@@ -156,6 +166,7 @@ public partial class AboutWindow : Window
             if (!_closed)
             {
                 UpdateProgress.Visibility = Visibility.Collapsed;
+                BrowserDownload.Visibility = _available != null && _installer == null ? Visibility.Visible : Visibility.Collapsed;
                 IncludePreviews.IsEnabled = true;
                 UpdateButton.Content = MainWindow.T(_installer != null ? "Install update" : _available != null ? "Download update" : "Check for updates");
             }

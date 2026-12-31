@@ -14,10 +14,10 @@ internal sealed class UpdateInstaller : IDisposable
     private bool _started;
 
     internal async Task PrepareAsync(GitHubUpdates client, PlayerUpdate update, IProgress<int>? progress,
-        CancellationToken token)
+        CancellationToken token, IProgress<int>? retrying = null)
     {
         string path = InstallerPath;
-        await client.DownloadAsync(update, path, progress, token).ConfigureAwait(false);
+        await client.DownloadAsync(update, path, progress, token, retrying).ConfigureAwait(false);
         // Retain the Windows Internet zone and the normal ShellExecute safety prompts.
         await File.WriteAllTextAsync(path + ":Zone.Identifier",
             $"[ZoneTransfer]\r\nZoneId=3\r\nHostUrl={update.Download}\r\n", token).ConfigureAwait(false);

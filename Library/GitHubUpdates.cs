@@ -9,12 +9,16 @@ namespace CloudCoreMediaPlayer;
 
 internal sealed record PlayerUpdate(Version Version, bool IsPreview, string Tag, long Size, string Sha256)
 {
+    internal long AssetId { get; init; }
     public string Page => $"{GitHubUpdates.Releases}/tag/{Tag}";
     public string Download => $"{GitHubUpdates.Releases}/download/{Tag}/Setup.exe";
 }
 
-internal sealed class GitHubUpdates(HttpClient http)
+internal sealed class GitHubUpdates(HttpClient http, TimeSpan? retryDelay = null, TimeSpan? idleTimeout = null)
 {
+    internal const int Attempts = 3;
+    private readonly TimeSpan _delay = retryDelay ?? TimeSpan.FromSeconds(2);
+    private readonly TimeSpan _idle = idleTimeout ?? TimeSpan.FromSeconds(45);
     private const string Repo = "swaponmahmud/cloudcore-media-player";
     internal const string Releases = $"https://github.com/{Repo}/releases";
     private const string Feed = $"https://api.github.com/repos/{Repo}/releases?per_page=100";
@@ -25,7 +29,7 @@ internal sealed class GitHubUpdates(HttpClient http)
 
     internal static GitHubUpdates Shared { get; } = new(new HttpClient(new SocketsHttpHandler
     {
-        AllowAutoRedirect = false, UseCookies = false, ConnectTimeout = TimeSpan.FromSeconds(12),
+        AllowAutoRedirect = false, UseCookies = false, ConnectTimeout = TimeSpan.FromSeconds(30),
         PooledConnectionLifetime = TimeSpan.FromMinutes(5)
     }) { Timeout = Timeout.InfiniteTimeSpan });
 
@@ -37,7 +41,33 @@ internal sealed class GitHubUpdates(HttpClient http)
         return request;
     }
 
+    private static bool Transient(Exception error, CancellationToken user)
+    {
+        if (user.IsCancellationRequested) return false;
+        return error is OperationCanceledException or TimeoutException ||
+            error is HttpRequestException httpError && (httpError.StatusCode is
+                HttpStatusCode.RequestTimeout or HttpStatusCode.InternalServerError or HttpStatusCode.BadGateway or
+                HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout ||
+                httpError.StatusCode == null && httpError.HttpRequestError is
+                    HttpRequestError.Unknown or HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError or
+                    HttpRequestError.ResponseEnded);
+    }
+
     internal async Task<PlayerUpdate?> CheckAsync(Version installed, bool includePreviews, CancellationToken token)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(_idle);
+            try { return await ReadFeedAsync(installed, includePreviews, timeout.Token).ConfigureAwait(false); }
+            catch (Exception ex) when (attempt < 2 && Transient(ex, token))
+            {
+                await Task.Delay(_delay, token).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private async Task<PlayerUpdate?> ReadFeedAsync(Version installed, bool includePreviews, CancellationToken token)
     {
         using var request = Get(new Uri(Feed), "application/vnd.github+json");
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
@@ -79,7 +109,9 @@ internal sealed class GitHubUpdates(HttpClient http)
                 asset.GetProperty("browser_download_url").GetString() != best.Download ||
                 size is < 1 or > SizeLimit || !Regex.IsMatch(digest, @"\Asha256:[a-fA-F0-9]{64}\z"))
                 throw InvalidRelease();
-            return best with { Size = size, Sha256 = digest[7..] };
+            long id = asset.TryGetProperty("id", out var value) && value.ValueKind == JsonValueKind.Number &&
+                value.TryGetInt64(out long assetId) && assetId > 0 ? assetId : 0;
+            return best with { Size = size, Sha256 = digest[7..], AssetId = id };
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
@@ -90,14 +122,20 @@ internal sealed class GitHubUpdates(HttpClient http)
     private static InvalidDataException InvalidRelease(Exception? inner = null) =>
         new("GitHub did not return a complete, verifiable CC Player release. Try again later.", inner);
 
-    private async Task<HttpResponseMessage> OpenAssetAsync(PlayerUpdate update, CancellationToken token)
+    private async Task<HttpResponseMessage> OpenAssetAsync(PlayerUpdate update, long offset, bool useApi,
+        CancellationTokenSource deadline)
     {
-        var url = new Uri(update.Download);
+        // A signed redirect can expire. Always start a retry at GitHub and validate the next hop again.
+        var url = useApi && update.AssetId > 0
+            ? new Uri($"https://api.github.com/repos/{Repo}/releases/assets/{update.AssetId}")
+            : new Uri(update.Download);
         for (int hop = 0; hop <= 4; hop++)
         {
             using var request = Get(url, "application/octet-stream");
-            var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
-            if (response.StatusCode == HttpStatusCode.OK) return response;
+            if (offset > 0) request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(offset, null);
+            deadline.CancelAfter(_idle);
+            var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
+            if (response.StatusCode is HttpStatusCode.OK or HttpStatusCode.PartialContent) return response;
             using (response)
             {
                 if ((int)response.StatusCode is < 300 or > 399) response.EnsureSuccessStatusCode();
@@ -111,12 +149,10 @@ internal sealed class GitHubUpdates(HttpClient http)
         throw new InvalidDataException("Too many redirects while downloading the update.");
     }
 
-    internal async Task DownloadAsync(PlayerUpdate update, string destination, IProgress<int>? progress, CancellationToken token)
+    internal async Task DownloadAsync(PlayerUpdate update, string destination, IProgress<int>? progress, CancellationToken token,
+        IProgress<int>? retrying = null)
     {
-        using var response = await OpenAssetAsync(update, token).ConfigureAwait(false);
-        if (response.Content.Headers.ContentLength is long length && length != update.Size)
-            throw new InvalidDataException("The installer size differs from the GitHub release.");
-        await using var input = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
         string partial = destination + ".partial";
         var output = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true);
         try
@@ -127,15 +163,63 @@ internal sealed class GitHubUpdates(HttpClient http)
                 var buffer = new byte[65536];
                 long total = 0;
                 int last = -1;
-                int read;
-                while ((read = await input.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
+                void Restart()
                 {
-                    total += read;
-                    if (total > update.Size) throw new InvalidDataException("The installer exceeded its expected size.");
-                    hash.AppendData(buffer, 0, read);
-                    await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
-                    int percent = (int)(100 * total / update.Size);
-                    if (last != percent) progress?.Report(last = percent);
+                    output.Position = 0;
+                    output.SetLength(0);
+                    hash.GetHashAndReset();
+                    total = 0;
+                    last = 0;
+                    progress?.Report(0);
+                }
+
+                for (int attempt = 1; ; attempt++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+                    try
+                    {
+                        if (total == update.Size) Restart();
+                        using var response = await OpenAssetAsync(update, total, attempt == Attempts, deadline).ConfigureAwait(false);
+                        var headers = response.Content.Headers;
+                        if (response.StatusCode == HttpStatusCode.PartialContent)
+                        {
+                            var range = headers.ContentRange;
+                            if (total == 0 || range == null || !range.Unit.Equals("bytes", StringComparison.OrdinalIgnoreCase) ||
+                                range.From != total || range.To != update.Size - 1 || range.Length != update.Size)
+                                throw new InvalidDataException("GitHub returned an unexpected installer range.");
+                        }
+                        else if (total > 0) Restart(); // This server sent the complete asset instead.
+                        if (headers.ContentLength is long length && length != update.Size - total)
+                            throw new InvalidDataException("The installer size differs from the GitHub release.");
+
+                        deadline.CancelAfter(_idle);
+                        await using var input = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
+                        while (true)
+                        {
+                            // Bound network inactivity, not elapsed download time or local disk writes.
+                            deadline.CancelAfter(_idle);
+                            int read;
+                            try { read = await input.ReadAsync(buffer.AsMemory(), deadline.Token).ConfigureAwait(false); }
+                            catch (IOException ex) { throw new HttpRequestException("The update stream was interrupted.", ex); }
+                            finally { deadline.CancelAfter(Timeout.InfiniteTimeSpan); }
+                            token.ThrowIfCancellationRequested();
+                            if (read == 0) break;
+                            if (total + read > update.Size) throw new InvalidDataException("The installer exceeded its expected size.");
+                            await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
+                            hash.AppendData(buffer, 0, read);
+                            total += read;
+                            int percent = (int)(100 * total / update.Size);
+                            if (last != percent) progress?.Report(last = percent);
+                        }
+                        if (total < update.Size) throw new HttpRequestException("The download ended early.");
+                        break;
+                    }
+                    catch (Exception ex) when (attempt < Attempts && Transient(ex, token))
+                    {
+                        retrying?.Report(attempt + 1);
+                        await Task.Delay(_delay * attempt, token).ConfigureAwait(false);
+                    }
                 }
                 if (total != update.Size || !update.Sha256.Equals(Convert.ToHexString(hash.GetHashAndReset()), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("The download failed the SHA-256 or size check. Please retry.");

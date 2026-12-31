@@ -1,3 +1,23 @@
+# Cloud Core Media Player 2.0.1 Preview 1
+
+**Windows x64 · Pre-release · Publisher: CloudCoreSoft**
+
+[Download Setup.exe](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.1-preview.1/Setup.exe) · [Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.1-preview.1/CCPlayer-2.0.1-win-x64-portable.zip) · [Setup checksum](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.1-preview.1/Setup.exe.sha256)
+
+## Changes in 2.0.1
+
+- About shows the player name, publisher and version. The playback engine, bundled libraries and third-party notices are unchanged.
+- Slow downloads can continue while data arrives. The updater retries interrupted transfers up to twice, requests the remaining bytes when possible and starts over if the server returns a complete file.
+- A new **Download in browser** link appears when an update is found. Automatic installer downloads still require a matching SHA-256 checksum, size, product, version and publisher metadata. Setup only launches when you choose **Install update**.
+
+## Install or update
+
+If an older player times out, download **Setup.exe** directly from this release. Save your playlist, close CC Player and run the installer once. Otherwise open **About → Include pre-releases → Check for updates → Download update → Install update**. The improved downloader is part of 2.0.1 and takes effect after upgrading. Setup checks for .NET 10 Desktop Runtime x64 and can download and verify the Microsoft installer if needed.
+
+For portable use, extract the complete ZIP into a writable directory and keep your existing Profile folder. Portable use requires .NET 10 Desktop Runtime x64 already installed.
+
+Setup is unsigned. Windows 11, clean machines with and without the runtime, and the full installed upgrade still need manual testing. An unavailable GitHub service or a network block may prevent downloads.
+
 # Cloud Core Media Player 2.0.0 Preview 1
 
 **Windows x64 · Pre-release · Publisher: CloudCoreSoft**

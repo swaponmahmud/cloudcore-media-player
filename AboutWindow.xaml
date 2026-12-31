@@ -20,12 +20,7 @@
           <TextBlock x:Name="ProductLabel" FontSize="24" FontWeight="SemiBold"/>
           <TextBlock x:Name="PublisherLabel" x:FieldModifier="internal" Margin="0,4,0,5"
                      Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
-          <StackPanel Orientation="Horizontal" TextElement.Foreground="{StaticResource Muted}"
-                      TextElement.FontSize="13">
-            <TextBlock x:Name="VersionLabel"/>
-            <Border Width="1" Margin="11,3" Background="#56687C"/>
-            <TextBlock Text="Powered by LibVLC 3.0.24"/>
-          </StackPanel>
+          <TextBlock x:Name="VersionLabel" Foreground="{StaticResource Muted}" FontSize="13"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -46,10 +41,16 @@
                      AutomationProperties.Name="Update download"/>
         <TextBlock x:Name="UpdateStatus" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="13"
                    Foreground="{StaticResource Muted}" AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Margin="0,4,0,0" FontSize="13">
-          <Hyperlink x:Name="ReleaseLink" Foreground="{StaticResource Accent}"
-                     RequestNavigate="OpenWebsite">View releases on GitHub</Hyperlink>
-        </TextBlock>
+        <WrapPanel Margin="0,4,0,0" TextElement.FontSize="13">
+          <TextBlock Margin="0,0,18,0">
+            <Hyperlink x:Name="ReleaseLink" Foreground="{StaticResource Accent}"
+                       RequestNavigate="OpenWebsite">View releases on GitHub</Hyperlink>
+          </TextBlock>
+          <TextBlock x:Name="BrowserDownload" Visibility="Collapsed">
+            <Hyperlink x:Name="DownloadLink" Foreground="{StaticResource Accent}"
+                       RequestNavigate="OpenWebsite">Download in browser</Hyperlink>
+          </TextBlock>
+        </WrapPanel>
       </StackPanel>
     </Border>
     <StackPanel Margin="26,18,20,18">

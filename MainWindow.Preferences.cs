@@ -237,7 +237,7 @@ public partial class MainWindow
             InfoButton.Content=T("Update available");
             Notice($"CC Player {next.Version} is available. Open About to update.",12000);
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or System.Net.Http.HttpRequestException or OperationCanceledException) { }
+        catch (Exception e) when (e is IOException or InvalidDataException or System.Net.Http.HttpRequestException or OperationCanceledException or TimeoutException) { }
     }
     private void CloseUtilities()
     {

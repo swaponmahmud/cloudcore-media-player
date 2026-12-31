@@ -59,6 +59,12 @@ public partial class App : Application
                         label.ActualWidth < 100 || label.ActualHeight < 12 ||
                         FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).CompanyName != "CloudCoreSoft")
                         throw new InvalidOperationException("Publisher validation failed.");
+                    var version = typeof(AboutWindow).Assembly.GetName().Version!.ToString(3);
+                    if (!info.VersionLabel.IsVisible || info.VersionLabel.Text != $"Version {version}" ||
+                        info.VersionLabel.Parent is not System.Windows.Controls.Panel header ||
+                        header.Children.OfType<System.Windows.Controls.TextBlock>().Count() != 3 ||
+                        header.Children.Count != 3)
+                        throw new InvalidOperationException("About must show only the product, publisher and version in its header.");
                     if (!info.UpdateButton.IsVisible || (string)info.UpdateButton.Content != "Check for updates" ||
                         info.UpdateButton.ActualWidth < 120 || info.ReleaseLink.NavigateUri.AbsoluteUri != GitHubUpdates.Releases)
                         throw new InvalidOperationException("About update controls are missing.");
