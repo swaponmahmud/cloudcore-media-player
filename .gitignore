@@ -1,0 +1,11 @@
+/CC Player.lnk
+/CC Player Setup.lnk
+/CC Player Skins.lnk
+**/bin/
+**/obj/
+/.sdk/
+/artifacts/
+/.vs/
+*.user
+*.lnk
+*.log

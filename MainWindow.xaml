@@ -1,0 +1,156 @@
+<Window x:Class="CloudCoreMediaPlayer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CloudCoreMediaPlayer"
+        Style="{StaticResource BaseWindow}" WindowStartupLocation="CenterScreen"
+        Width="1110" Height="690" MinWidth="760" MinHeight="460" Title="Cloud Core Media Player" Icon="Assets/Player.ico"
+        WindowStyle="None" AllowDrop="True" Drop="OnDrop" PreviewKeyDown="Shortcut" PreviewMouseWheel="VolumeWheel"
+        Loaded="Ready" Closing="OnClosing" StateChanged="WindowChanged" PreviewMouseMove="OnMovement">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="49" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Border x:Name="Frame" BorderThickness="1" BorderBrush="#2C394B">
+    <Grid x:Name="Root">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Border x:Name="MovieHeader" Visibility="Collapsed"/>
+      <Border x:Name="MovieTransport" Grid.Row="2" Visibility="Collapsed"/>
+      <Grid x:Name="Header" Height="50" Background="#101824">
+        <DockPanel LastChildFill="True" Margin="16,0,5,0">
+          <Image Width="24" Height="24" Source="{StaticResource Logo}"/>
+          <TextBlock VerticalAlignment="Center" Text="CC Player" FontSize="16" FontWeight="SemiBold" Margin="8,0,18,0"/>
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button x:Name="OpenTop" Visibility="Collapsed" Click="OpenMenu" ToolTip="Open media">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Text="&#xE8E5;" Margin="0,1,7,0"/><TextBlock Text="Open"/></StackPanel>
+            </Button>
+            <Button x:Name="ListButton" Click="ToggleList" ToolTip="Playlist (Ctrl+L)">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Text="&#xE90B;" Margin="0,1,7,0"/>
+                <TextBlock x:Name="ListLabel" Text="Playlist"/></StackPanel>
+            </Button>
+            <Button x:Name="SettingsButton" Click="ShowSettings" ToolTip="Skins and file associations (Ctrl+,)">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" VerticalAlignment="Center" Margin="0,1,7,0"/><TextBlock Text="Settings"/></StackPanel>
+            </Button>
+            <Button Click="ShowAbout" Content="About" Margin="2,0"/>
+            <Border Height="18" Width="1" Background="#354256" Margin="9,0"/>
+            <Button Style="{StaticResource Icon}" Content="&#xE921;" FontSize="11" Width="42" Click="Minimize" ToolTip="Minimize"/>
+            <Button x:Name="MaxButton" Style="{StaticResource Icon}" Content="&#xE922;" FontSize="11" Width="42" Click="Maximize" ToolTip="Maximize"/>
+            <Button Style="{StaticResource Icon}" Content="&#xE8BB;" FontSize="12" Width="42" Click="Quit" ToolTip="Close"/>
+          </StackPanel>
+          <TextBlock x:Name="NowTitle" VerticalAlignment="Center" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" FontSize="13" Margin="0,0,14,0"/>
+        </DockPanel>
+      </Grid>
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid Grid.Column="1" x:Name="Stage" ClipToBounds="True" Background="#000" MouseLeftButtonDown="StageClick" MouseRightButtonUp="StageMenu">
+          <Grid x:Name="Backdrop">
+            <local:Scenery x:Name="Landscape" IsHitTestVisible="False"/>
+            <local:CinemaFace x:Name="CinemaArt" Visibility="Collapsed" IsHitTestVisible="False"/>
+            <Viewbox x:Name="MusicArt" Visibility="Collapsed" Stretch="Uniform"/>
+            <Grid Margin="0,0,12,0" x:Name="WelcomePanel">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="8*"/><ColumnDefinition Width="88*"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" x:Name="Welcome">
+                <TextBlock x:Name="WelcomeTitle" Text="Cloud Core Media Player" FontSize="35" Foreground="#F5FAFF" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="WelcomeHint" Text="Drop video, audio or a playlist here" Margin="1,10,0,28" FontSize="16" Foreground="#BBCCDE"/>
+                <StackPanel Orientation="Horizontal" x:Name="WelcomeButtons">
+                  <Button x:Name="FileButton" Style="{StaticResource Action}" Click="OpenFiles" ToolTip="Open files (Ctrl+O)">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E5;" FontSize="17" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                      <TextBlock Text="Open files"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="UrlButton" Style="{StaticResource Secondary}" Margin="12,0,0,0" Click="OpenStream" ToolTip="Open stream (Ctrl+U)">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE71B;" FontSize="16" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                      <TextBlock Text="Open stream"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" x:Name="AudioCard" Visibility="Collapsed">
+                <Border Width="72" Height="72" HorizontalAlignment="Left" CornerRadius="18" Background="#263BDEC8" BorderBrush="#6758E6CB" BorderThickness="1">
+                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8D6;" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="33" Foreground="{StaticResource Accent}"/>
+                </Border>
+                <TextBlock x:Name="AudioTitle" FontSize="30" FontWeight="SemiBold" Margin="0,18,0,6" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="AudioDetails" Foreground="#C6DBEA" FontSize="15"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+          <local:VideoSurface x:Name="Surface" Visibility="Hidden" Focusable="False"/>
+        </Grid>
+        <Border x:Name="Playlist" Grid.Column="2" Visibility="Collapsed" Width="295" Background="#121C2B" BorderThickness="1,0,0,0" BorderBrush="{StaticResource Line}">
+          <DockPanel Margin="13,9,13,10">
+            <DockPanel DockPanel.Dock="Top" Margin="5,0,0,10">
+              <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE8BB;" Click="ToggleList" FontSize="12" ToolTip="Hide playlist"/>
+              <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE710;" Click="AddFiles" ToolTip="Add files to playlist" FontSize="15"/>
+              <TextBlock Text="Playlist" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="17"/>
+            </DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+              <Button Click="AddFolder" Content="Add folder" Background="#203044"/>
+              <UniformGrid Columns="3" Margin="0,5,0,0">
+                <Button Content="Save" Click="SaveList"/><Button Content="Remove" Click="RemoveItem"/><Button Content="Clear" Click="ClearList"/>
+              </UniformGrid>
+            </StackPanel>
+            <Grid>
+              <TextBlock x:Name="EmptyList" Text="Add files to start a playlist" Foreground="{StaticResource Muted}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              <ListBox x:Name="Queue" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Ink}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="QueuePlay" KeyDown="QueueKeys"
+                       HorizontalContentAlignment="Stretch">
+                <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+                  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="cell" CornerRadius="6" Padding="8,11" Margin="0,1" Background="Transparent">
+                      <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="cell" Property="Background" Value="#203047"/></Trigger>
+                      <Trigger Property="IsSelected" Value="True"><Setter TargetName="cell" Property="Background" Value="#204043"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate></Setter.Value></Setter>
+                </Style></ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate><DataTemplate>
+                  <DockPanel><TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Text="{Binding Kind}" VerticalAlignment="Center" FontSize="11" Margin="8,0,0,0"/>
+                    <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" TextTrimming="CharacterEllipsis"/></DockPanel>
+                </DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </DockPanel>
+        </Border>
+      </Grid>
+      <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#263243" Background="#101824" x:Name="Controls">
+        <StackPanel Margin="18,9,18,14">
+          <TextBlock x:Name="Status" Foreground="#FAD59A" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="3,0,3,4" Visibility="Collapsed"/>
+          <DockPanel>
+            <TextBlock x:Name="Elapsed" Text="00:00" FontSize="12" Foreground="#C5D1E2" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Duration" Text="00:00" DockPanel.Dock="Right" FontSize="12" Foreground="#C5D1E2" VerticalAlignment="Center"/>
+            <Slider x:Name="Timeline" Maximum="1" IsEnabled="False" Margin="12,0" AutomationProperties.Name="Playback position"
+                    PreviewMouseLeftButtonDown="SeekBegin" PreviewMouseLeftButtonUp="SeekEnd" LostMouseCapture="SeekLost" ValueChanged="PreviewTime"/>
+          </DockPanel>
+          <Grid x:Name="Transport" Margin="0,6,0,0" Height="50">
+            <StackPanel x:Name="SoundGroup" Orientation="Horizontal" HorizontalAlignment="Left">
+              <Button x:Name="MuteButton" Style="{StaticResource Icon}" Click="Mute" ToolTip="Mute (M)" Content="&#xE767;"/>
+              <Slider x:Name="Volume" Value="75" Maximum="100" Width="92" Margin="4,0,8,0" ValueChanged="VolumeChanged" AutomationProperties.Name="Volume" ToolTip="Volume (mouse wheel)"/>
+              <TextBlock x:Name="VolumeLabel" Text="75%" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Width="36"/>
+              <Button x:Name="Speed" Content="1×" Click="SpeedMenu" ToolTip="Playback speed" FontWeight="SemiBold"/>
+            </StackPanel>
+            <StackPanel x:Name="PlaybackGroup" Orientation="Horizontal" HorizontalAlignment="Center">
+              <Button x:Name="ShuffleButton" Style="{StaticResource Icon}" Click="Shuffle" Content="&#xE8B1;" ToolTip="Shuffle" Foreground="{StaticResource Muted}"/>
+              <Button Style="{StaticResource Icon}" Margin="10,0,11,0" Click="Previous" Content="&#xE892;" ToolTip="Previous (Page Up)" FontSize="19"/>
+              <Button x:Name="PlayButton" Style="{StaticResource Icon}" Click="PlayPause" ToolTip="Play or pause (Space)" Width="48" Height="48">
+                <Grid>
+                  <Border x:Name="PlayFace" CornerRadius="24" Width="48" Height="48" Background="{StaticResource Accent}"/>
+                  <Path x:Name="PlayGlyph" Data="M 1,0 L 16,10 L 1,20 Z" Fill="#071D23" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="3,0,0,0"/>
+                </Grid>
+              </Button>
+              <Button Style="{StaticResource Icon}" Margin="11,0,10,0" Click="Next" Content="&#xE893;" ToolTip="Next (Page Down)" FontSize="19"/>
+              <Button x:Name="RepeatButton" Style="{StaticResource Icon}" Click="Repeat" Content="&#xE8EE;" ToolTip="Repeat off" Foreground="{StaticResource Muted}"/>
+            </StackPanel>
+            <StackPanel x:Name="ToolsGroup" Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button Style="{StaticResource Icon}" Click="AudioMenu" Content="&#xE8D6;" ToolTip="Audio tracks and equalizer"/>
+              <Button Style="{StaticResource Icon}" Click="CaptionMenu" Content="&#xE7F0;" ToolTip="Subtitles (Ctrl+T)"/>
+              <Button Style="{StaticResource Icon}" Click="OptionsMenu" Content="&#xE712;" ToolTip="More options"/>
+              <Button Style="{StaticResource Icon}" x:Name="FullButton" Click="FullScreen" Content="&#xE740;" ToolTip="Full screen (F, F11 or Enter during video)" Margin="6,0,0,0"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <PublisherName>CloudCoreSoft</PublisherName>
+    <Company>$(PublisherName)</Company>
+    <Authors>$(PublisherName)</Authors>
+    <Publisher>$(PublisherName)</Publisher>
+    <Manufacturer>$(PublisherName)</Manufacturer>
+    <ProductName>Cloud Core Media Player</ProductName>
+    <Product>$(ProductName)</Product>
+    <ProductWebsite>https://cloudcoresoft.com/</ProductWebsite>
+    <Version>1.2.5</Version>
+    <VlcWindowsX64Enabled>true</VlcWindowsX64Enabled>
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+  </PropertyGroup>
+</Project>

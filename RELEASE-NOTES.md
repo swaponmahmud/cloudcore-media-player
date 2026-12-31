@@ -1,0 +1,81 @@
+# Cloud Core Media Player 1.2.5
+
+**Windows 10 x64 development build** · Publisher: CloudCoreSoft
+
+## Full-screen video on the current monitor
+
+The 1.2.5 setup successfully upgraded a Windows 10 Pro 22H2 x64 installation with .NET Desktop Runtime 10.0.15 already present. The installed player launched. Clean installations with and without the runtime, Windows 11 checks and Windows Installer ICE validation are outstanding. This development build is intended for testing.
+
+Full-screen playback now covers the current monitor, including the Windows taskbar area. Press `Enter`, `F` or `F11`, double-click the picture, or click **Full screen** in the playback controls. The title-bar **Maximize** button also enters full screen during video playback. When the player is idle, **Maximize** uses the normal desktop work area.
+
+Press `Esc` or toggle full screen again to restore the previous window size and state.
+
+To upgrade, save your playlists, close all CC Player windows including preview copies, and run the 1.2.5 development **Setup.exe**. The [full-screen checklist](README.md#full-screen-checks) covers taskbar visibility, switching apps with `Alt+Tab`, multiple monitors and mixed display scaling.
+
+## Single-window playback introduced in 1.2.4
+
+Double-clicking another file associated with CC Player in Explorer now starts it in the same player window. CC Player restores a minimized window and keeps your earlier playlist entries. When one launch passes several files, the player appends them and starts the first new playable item.
+
+Launching CC Player without a file brings the existing window forward and preserves playback. The `--skins` shortcut opens Settings in the same player. Each signed-in user and Windows session has its own player.
+
+Versions before 1.2.4 cannot receive these file requests. See the [single-window checks](README.md#single-window-checks).
+
+## Empty window behavior introduced in 1.2.3
+
+In **Settings → Skins**, selecting an audio skin now sets **When empty** to **Audio player** by default. Choosing a video skin afterward in the same dialog keeps the empty window on audio. Select the two skins in either order. To override the default, choose **Audio player** or **Video player** under **When empty**, then click **Save skins**. This also works with **CC Modern**.
+
+The setting controls the window shown at startup without a file and after playback stops. Active music and video still use their respective skins. **Cancel** discards the preview. Saved choices survive a restart.
+
+Older profiles with a custom audio skin use it for the empty window until you choose otherwise. See the [upgrade and restart checks](README.md#empty-window-and-upgrade-checks).
+
+## Installation and file associations introduced in 1.2.2
+
+Setup shows **Associate audio and video files with CC Player** before installation. The box starts checked. Leave it checked to set standard per-user Win32 fallback mappings for 32 audio and 39 video extensions. Clear it or pass `CCASSOCIATE=0` with `/quiet` to skip those changes. **Launch CC Player** opens the player directly. Setup leaves Windows Settings closed.
+
+The fallback applies only to the matching signed-in interactive account. Setup skips these changes under SYSTEM or alternate administrator credentials. Windows-protected choices still take precedence, and Windows may ask which app to use. The two playlist types retain their existing associations.
+
+Uninstall restores the original user's previous mapping only when it can read the saved value and the current class still points to CC Player. Later changes to other apps stay in place.
+
+## Playback controls
+
+- Turn the mouse wheel over the playback area to adjust volume by five percentage points per notch and unmute. The playlist retains its own scrolling.
+- Press **Enter** while a video is playing or paused to switch between full screen and the previous window. With the playlist focused, **Enter** plays the selected item.
+
+## Skin preferences introduced in 1.2.1
+
+Open **Settings → Skins** with `Ctrl+,`. The dialog identifies the active mode. Choose a video skin and an audio skin, then click **Save skins**. CC Player saves and verifies the choices before the dialog closes. A failed save leaves your selections visible so you can correct the issue and retry immediately. **Cancel** discards the preview.
+
+The player checks the shared user profile once a second. Both selections and the idle screen persist after restart.
+
+Audio-only files keep the selected audio skin when a cover image would otherwise trigger the video layout.
+
+## Six layouts introduced in 1.2.0
+
+CC Player follows the media type during playback and sizes the window for the active layout. Drag the window edges to enlarge small controls.
+
+- **WMP 9 Classic**, **PowerDVD 11** and **DivX Classic** each have their own title bar, video frame and playback controls.
+- **Winamp Classic** stacks the player, a working 10-band equalizer with preamp and an interactive playlist.
+- **PowerMP3** uses a portrait screen with seek and volume controls, playlist and equalizer keys, and session-only star ratings. It replaces Ultra MP3 and keeps the saved ID `ultra`.
+- **LCG Jukebox** brings back the compact phone layout with track information, round buttons and menu keys.
+
+Use **PL** where available or `Ctrl+L` to open the regular playlist. Right-click the player for **Settings** and **About**. Audio displays show sample rate and bitrate when available. Spectrum bars are decorative.
+
+CC Modern remains available for either mode. Skin choices persist in `%LOCALAPPDATA%\CloudCoreSoft\CC Player\skins.json`. CloudCoreSoft created the six retro layouts in WPF. Their names refer to design inspirations and imply no vendor endorsement. Switching skins leaves LibVLC playback capabilities unchanged.
+
+## Windows registration and managed deployment
+
+CC Player remains available in Windows **Default apps** and **Open with** for 32 audio, 39 video and 2 playlist extensions. Open **Settings → File associations** in the player to see the current count and check marks or to return to Windows Settings.
+
+Managed deployments can use the optional `Deployment\CCPlayer-DefaultAssociations.xml` template in the installation folder. Setup leaves it inactive. Administrators can merge selected entries into their existing associations configuration to preserve unrelated defaults. Windows applies the reviewed mappings at sign-in only when the administrator deploys the Group Policy.
+
+Close the player before upgrading. See the [installation and verification guide](README.md) for runtime requirements, association checks and uninstall steps.
+
+## Verification status
+
+This local build is for testing. Public release is pending full Windows Installer ICE validation and clean Windows 10 x64 installation checks with the runtime present and missing. Check both states of the association checkbox, unattended installation, protected defaults, account boundaries, Explorer file opening and restoration on uninstall. Test repeated and simultaneous launches, minimized window restoration, volume and full-screen controls, retrying skin saves, persistence after restart and audio skin selection for files containing cover art.
+
+## 1.0.0 development build
+
+The first Windows x64 build of Cloud Core Media Player includes video and music playback, hardware decoding, track switching, external subtitles, timing offsets, playback speed, a 10-band equalizer, bass boost, snapshots and full screen. It can import folders and local M3U/M3U8 files, open stream URLs, shuffle and repeat a queue, and resume local media.
+
+Windows 10 Pro 22H2 development checks covered generated AVI and WAV samples, H.264 and HEVC MP4s, MP3, FLAC, local HLS with AAC audio, SRT loading, playback position, pause, seeking, snapshots, equalization and automatic queue advance. The tests use silent samples. Physical audio output, external live streams, DRM-protected material, high-resolution and surround audio combinations have not been certified. Actual decoding depends on the media, drivers and hardware.

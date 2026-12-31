@@ -1,0 +1,104 @@
+using System.IO;
+using System.Text.Json;
+using System.Windows.Media;
+
+namespace CloudCoreMediaPlayer;
+
+internal sealed record PlayerSkin(string Id, string Name)
+{
+    internal static readonly PlayerSkin Modern = new("modern", "CC Modern");
+    internal static readonly PlayerSkin[] Video =
+    [
+        Modern,
+        new("classic", "WMP 9 Classic"),
+        new("dvd", "PowerDVD 11"),
+        new("divx", "DivX Classic")
+    ];
+    internal static readonly PlayerSkin[] Audio =
+    [
+        Modern,
+        new("winamp", "Winamp Classic"),
+        new("ultra", "PowerMP3"),
+        new("jukebox", "LCG Jukebox")
+    ];
+    public static Brush Paint(string c)
+    {
+        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(c));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+internal sealed record SkinPreferences(string Video = "modern", string Audio = "modern", bool AudioHome = false)
+{
+    public PlayerSkin Resolve(bool? audio)
+    {
+        bool music = audio ?? AudioHome;
+        return (music ? PlayerSkin.Audio : PlayerSkin.Video).FirstOrDefault(s => s.Id == (music ? Audio : Video)) ?? PlayerSkin.Modern;
+    }
+
+    public static string Location => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "CloudCoreSoft", "CC Player", "skins.json");
+
+    // Earlier versions overwrote AudioHome on every video card click.
+    // Version 2 records an independent empty-player choice. Keep the other
+    // field names readable by older windows sharing the same settings file.
+    private sealed record StoredSkins(string? Video, string? Audio, bool AudioHome, int Version = 1);
+
+    public static bool TryLoad(string path, out SkinPreferences value)
+    {
+        value = new();
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            if (file.Length > 4096) return false;
+            var p = JsonSerializer.Deserialize<StoredSkins>(file);
+            if (p == null) return false;
+            var choices = new SkinPreferences(p.Video ?? "modern", p.Audio ?? "modern");
+            var audio = choices.Resolve(true);
+            bool audioHome = p.AudioHome || (p.Version < 2 && audio != PlayerSkin.Modern);
+            value = new(choices.Resolve(false).Id, audio.Id, audioHome);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return false; }
+    }
+
+    public static SkinPreferences Load(string path) => TryLoad(path, out var prefs) ? prefs : new();
+
+    // Merge changes against the last save. A second player may have edited
+    // the other media type since this dialog was opened.
+    internal SkinPreferences Commit(string path, SkinPreferences original, bool videoTouched, bool audioTouched, bool homeTouched = false)
+    {
+        using var gate = new Mutex(false, @"Local\CloudCoreSoft.CCPlayer.SkinSave");
+        try
+        {
+            if (!gate.WaitOne(1500)) throw new IOException("The skin settings are in use.");
+        }
+        catch (AbandonedMutexException) { }
+        try
+        {
+            var latest = TryLoad(path, out var stored) ? stored : original;
+            var result = new SkinPreferences(
+                videoTouched ? Video : latest.Video,
+                audioTouched ? Audio : latest.Audio,
+                homeTouched || audioTouched ? AudioHome : latest.AudioHome);
+            result.Save(path);
+            if (!TryLoad(path, out var saved) || saved != result)
+                throw new IOException("The new settings could not be verified.");
+            return saved;
+        }
+        finally { gate.ReleaseMutex(); }
+    }
+
+    public void Save(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temp, JsonSerializer.Serialize(new StoredSkins(Video, Audio, AudioHome, 2)));
+            File.Move(temp, path, true);
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+}

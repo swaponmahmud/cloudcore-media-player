@@ -1,0 +1,3 @@
+Audio=.aac,.ac3,.aif,.aifc,.aiff,.alac,.amr,.ape,.au,.caf,.dts,.dtshd,.eac3,.flac,.m4a,.m4b,.mka,.mp1,.mp2,.mp3,.mpa,.mpc,.oga,.ogg,.opus,.spx,.tta,.w64,.wav,.weba,.wma,.wv
+Video=.3g2,.3gp,.3gpp,.3gpp2,.asf,.avi,.divx,.dv,.f4v,.flv,.h264,.h265,.hevc,.m1v,.m2p,.m2t,.m2ts,.m2v,.m4v,.mkv,.mov,.mp2v,.mp4,.mpeg,.mpeg4,.mpg,.mts,.mxf,.ogm,.ogv,.rm,.rmvb,.ts,.vob,.vro,.webm,.wmv,.wtv,.xvid
+Playlist=.m3u,.m3u8

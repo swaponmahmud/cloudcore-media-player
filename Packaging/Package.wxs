@@ -1,0 +1,64 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+  <Package Name="$(var.Product)" Manufacturer="$(var.Company)" Version="$(var.Version)"
+           UpgradeCode="B004AC86-AD46-4E6F-85FB-3D11CB2251DA" Scope="perMachine" Compressed="yes">
+    <SummaryInformation Description="$(var.Product) x64 installer" Manufacturer="$(var.Company)" />
+    <Property Id="ARPCONTACT" Value="$(var.Company)" />
+    <Property Id="ARPURLINFOABOUT" Value="$(var.ProductWebsite)" />
+    <Property Id="ARPHELPLINK" Value="$(var.ProductWebsite)" />
+    <Icon Id="PlayerShortcut.exe" SourceFile="!(bindpath.App)CloudCoreMediaPlayer.exe" />
+    <Property Id="ARPPRODUCTICON" Value="PlayerShortcut.exe" />
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of $(var.Product) is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="CCASSOCIATE" Value="1" Secure="yes" />
+    <!-- These are current-user shell preferences, never machine-wide overrides.
+         Commit after successful installation. Leave repair and opt-out alone.
+         A missing user session or unavailable settings must not break removal. -->
+    <CustomAction Id="InstallMediaClasses" FileRef="PlayerExecutable" ExeCommand="--install-media-classes"
+                  Execute="commit" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="RestoreMediaClasses" FileRef="PlayerExecutable" ExeCommand="--restore-media-classes"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="InstallMediaClasses" Before="InstallFinalize"
+              Condition='NOT Installed AND CCASSOCIATE = "1" AND NOT REMOVE' />
+      <Custom Action="RestoreMediaClasses" Before="RemoveFiles"
+              Condition='Installed AND REMOVE = "ALL"' />
+    </InstallExecuteSequence>
+
+    <netfx:DotNetCompatibilityCheck Property="PLAYERDESKTOPRUNTIME" RuntimeType="desktop"
+                                   Platform="x64" Version="$(var.RuntimeMinimum)" RollForward="latestPatch" />
+    <netfx:DotNetCompatibilityCheck Property="PLAYERCORERUNTIME" RuntimeType="core"
+                                   Platform="x64" Version="$(var.RuntimeMinimum)" RollForward="latestPatch" />
+    <Launch Condition='Installed OR (PLAYERDESKTOPRUNTIME = "0" AND PLAYERCORERUNTIME = "0")'
+            Message="Microsoft .NET Desktop Runtime 10 (x64) is required. Reopen the application setup to install it and retry." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="CloudCoreSoftFolder" Name="$(var.Company)">
+        <Directory Id="PlayerFolder" Name="$(var.Product)" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="MediaPlayer" Title="$(var.Product)" Level="1">
+      <ComponentGroupRef Id="PlayerPayload" />
+      <ComponentGroupRef Id="MediaAssociations" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="PlayerPayload" Directory="PlayerFolder">
+      <Files Include="!(bindpath.App)**">
+        <Exclude Files="!(bindpath.App)CloudCoreMediaPlayer.exe" />
+      </Files>
+      <Component Guid="*" Bitness="always64">
+        <File Id="PlayerExecutable" Name="CloudCoreMediaPlayer.exe"
+              Source="!(bindpath.App)CloudCoreMediaPlayer.exe" KeyPath="yes">
+          <Shortcut Id="PlayerStartMenu" Directory="ProgramMenuFolder" Name="$(var.Product)"
+                    Description="Play video, music and live streams" WorkingDirectory="PlayerFolder" Advertise="yes"
+                    Icon="PlayerShortcut.exe" />
+        </File>
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>
