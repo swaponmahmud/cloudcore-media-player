@@ -149,6 +149,15 @@ internal static partial class Program
                 $"Verified {spec.Name} and installed all required files");
         }
         string ffmpeg = Entry("ffmpeg");
+        string? savedFfmpeg = Environment.GetEnvironmentVariable("CC_PLAYER_FFMPEG");
+        try
+        {
+            var clips = Directory.CreateDirectory(Path.Combine(dir, "Managed clip validation")).FullName;
+            MediaSamples.Create(clips);
+            Environment.SetEnvironmentVariable("CC_PLAYER_FFMPEG",ffmpeg);
+            TestClips(clips);
+        }
+        finally { Environment.SetEnvironmentVariable("CC_PLAYER_FFMPEG",savedFfmpeg); }
         string speech = Path.Combine(dir, "example.wav");
         await CaptionServices.RunAsync(ffmpeg, dir, token, "Managed FFmpeg could not produce a test signal.",
             "-nostdin", "-hide_banner", "-loglevel", "error", "-n", "-f", "lavfi", "-i",

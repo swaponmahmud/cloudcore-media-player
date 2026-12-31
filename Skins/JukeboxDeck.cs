@@ -19,6 +19,7 @@ internal sealed class JukeboxDeck : Canvas
     private readonly ShapePath _toggle, _speaker;
     private readonly Button _play;
     private readonly List<ShapePath> _volume = [];
+    private readonly Image _art;
     private readonly Brush _on = Fill("#23E139"), _off = Fill("#617271");
     private static readonly Geometry StartMark = Shape("M117,269 L126,274.5 117,280 Z");
     private static readonly Geometry PauseMark = Shape("M116,269 H119 V280 H116 Z M121,269 H124 V280 H121 Z");
@@ -61,6 +62,7 @@ internal sealed class JukeboxDeck : Canvas
         Track(10, 64, 58, 22, "seek", "Seek", false);
         Box(76.5, 61.5, 53, 50, Fill("#CAC7FF"), "#CCCDFF", 1);
         Glyph("M88,86 L91,80 95,88 101,77 107,87 111,82 119,94 H88 Z", "#D2D2FF");
+        _art=Put(new Image { Width=51,Height=47,Stretch=Stretch.UniformToFill },77.5,62.5);
         Box(133.5, 61.5, 97, 34, Fill("#484961"), "#696880", 1);
         _elapsed = Label("", 135, 61, 94, 19, 15, "#E6EBFF", true, TextAlignment.Center);
         _duration = Label("", 135, 79, 94, 16, 11, "#C3C7E6", false, TextAlignment.Center);
@@ -118,6 +120,7 @@ internal sealed class JukeboxDeck : Canvas
 
     internal void Update(DeckState s)
     {
+        _art.Source=s.Artwork;
         string name = s.Title ?? "";
         int split = name.IndexOf(" - ", StringComparison.Ordinal);
         _artist.Text = !s.Active ? "" : split > 0 ? name[..split] : s.Format;

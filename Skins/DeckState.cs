@@ -5,7 +5,7 @@ namespace CloudCoreMediaPlayer;
 internal sealed record DeckState
 {
     public string Title { get; init; } = "CC Player";
-    public string FilePath { get; init; } = "";
+    public System.Windows.Media.ImageSource? Artwork { get; init; }
     public string Next { get; init; } = "";
     public string Elapsed { get; init; } = "00:00";
     public string Duration { get; init; } = "00:00";

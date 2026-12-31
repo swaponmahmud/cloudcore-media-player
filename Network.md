@@ -1,4 +1,4 @@
-# TV and network tools in CC Player 4.0.0
+# TV and network tools in CC Player 5.0.0
 
 Open **Network & devices** in the player menu. To load an M3U, JSON channel list or XMLTV guide, open **Live TV → Channels and TV guide**. Use only content that you are authorized to play, record and share.
 

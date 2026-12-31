@@ -129,6 +129,13 @@ public partial class MainWindow
                 Margin = new Thickness(0, 9, 0, 2) });
             details.Children.Add(new TextBlock { Text = detail, TextWrapping = TextWrapping.Wrap });
         }
+        if (PlayingVideo && _engine.FrameSize is { Width: >0, Height: >0 } size)
+        {
+            var tier=UhdTier(size.Width,size.Height);
+            Row("Playback", $"{size.Width} × {size.Height}" + (tier==0 ? "" :
+                $"  ·  {tier}K  ·  Priority {(_prefs.UhdPriority ? "on" : "off")}") +
+                "  ·  Requested decoder  " + _prefs.Decoder);
+        }
         Row(item.IsLocal ? "File" : "Stream", item.IsLocal ? item.Source : new Uri(item.Source).Host);
         long length = _engine.Length;
         string duration = length > 0 ? Clock(length) : "Live or unknown duration";

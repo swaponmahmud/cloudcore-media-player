@@ -46,6 +46,7 @@ internal static partial class Program
                 return 0;
             }
             if (args is ["--verify-components"]) { VerifyComponents(dir); return 0; }
+            if (args is ["--verify-500"]) { MediaSamples.Create(dir); TestFifth(dir); return 0; }
             if (args is ["--verify-400"]) { MediaSamples.Create(dir); TestControls400(dir); TestSound(dir); return 0; }
             if (args is ["--verify-seeking"])
             {
@@ -66,6 +67,7 @@ internal static partial class Program
             MediaSamples.Create(dir);
             TestControls400(dir);
             TestSound(dir);
+            TestFifth(dir);
             window.Show();
             WaitFor(() => screen.Handle != 0);
             using var player = new PlaybackEngine(screen.Handle, silentTest: true);

@@ -1,4 +1,4 @@
-# CC Player 4.0.0 media studio
+# CC Player 5.0.0 media studio
 
 Open [Component Manager](Components.md) for FFmpeg, Whisper CLI, a multilingual model, neural denoising and optional GPU upscaling. Existing executable paths can still be selected manually.
 
@@ -9,6 +9,17 @@ Open **Tools → Media studio** or right-click the player and choose **Media stu
 1. Obtain a trusted Windows build of [FFmpeg](https://ffmpeg.org/download.html) with the encoders and [audio filters](https://ffmpeg.org/ffmpeg-filters.html) needed for the selected task. A full FFmpeg 7.1 build supports the tested conversion profiles. Keep its supporting files together.
 2. Open **Media studio → FFmpeg and AI settings**. Select `ffmpeg.exe` and save. For local speech recognition, also select [whisper.cpp](https://github.com/ggml-org/whisper.cpp) `whisper-cli.exe` and a compatible multilingual model.
 3. Add the optional models or services below only for the features you want. CC Player runs the programs you choose under your Windows account. Verify their sources before use. Setup does not download these tools or provide API tokens.
+
+## Cut a clip while watching
+
+1. Play a seekable local video. In **Tools → Video tools**, choose **Mark clip in** at the start and **Mark clip out** at the end. Marking an end without a start uses the beginning of the video.
+2. Choose **Cut & export clip**. The editor stays open beside the player. You can also open it first, pause, seek or resume, then set both marks there. **Go to in** and **Go to out** seek to the boundaries. **Use video end** includes the remaining footage.
+3. Fine-tune the two fields in seconds or `hh:mm:ss.fff`. For a two-second clip beginning at 1.2 seconds, enter `1.200` and `3.200`. The displayed clip length updates as you edit. Moving the start beyond the existing end clears that end mark.
+4. Select MP4, MKV, MOV, WebM or AVI and choose **Export clip**. Use a new filename. If prompted, install FFmpeg through **Component Manager** or select an existing trusted executable.
+
+Export uses the original video's first video stream and first audio track, if present. It re-encodes the range, so boundaries follow available frames and quality can change. Playback continues independently. The editor displays progress and offers **Cancel export** or **Play saved clip**. Cancelling discards partial output.
+
+Stopping or switching videos clears the current marks. Switching before you confirm the filename cancels that selection. Once an export begins, it finishes from the original file even if playback moves on. Closing the player cancels a pending export. Live streams and non-seekable sources require a local recording first.
 
 ## Trim, convert and recover
 

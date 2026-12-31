@@ -1,4 +1,4 @@
-# Appearance in CC Player 4
+# Appearance in CC Player 5
 
 Open **Tools → Appearance** on any player skin. Modern Glass Pro also has a palette button in its title bar.
 

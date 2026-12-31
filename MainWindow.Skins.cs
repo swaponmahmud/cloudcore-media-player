@@ -225,7 +225,7 @@ public partial class MainWindow
         if (_movie == null && MusicArt.Child is not Canvas) return;
         var current=Current;
         var state=new DeckState {
-            FilePath=current is { IsLocal:true, IsAudio:true } ? current.Source : "",
+            Artwork=current is { IsLocal:true, IsAudio:true } ? _nowCover : null,
             Title=current?.Title ?? "CC Player",
             Next=(_index>=0 && _index+1<_items.Count)?_items[_index+1].Title:"",
             Elapsed=current==null?"00:00":Elapsed.Text,Duration=current==null?"00:00":Duration.Text,

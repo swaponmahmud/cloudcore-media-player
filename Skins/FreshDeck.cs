@@ -1,13 +1,10 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Shell;
-using Path = System.IO.Path;
 
 namespace CloudCoreMediaPlayer;
 
@@ -20,7 +17,6 @@ internal sealed partial class FreshDeck : Canvas
     private readonly Dictionary<string, SolidColorBrush> _paints = [];
     private readonly string _accent;
     private readonly string _ink;
-    private string? _folder;
     private Image _cover = null!;
     private int _first;
     internal string SkinId { get; }
@@ -54,42 +50,7 @@ internal sealed partial class FreshDeck : Canvas
     {
         _first = Math.Min(Math.Max(0, state.Items.Length - 3), Math.Max(0, state.Index - 1));
         foreach (var refresh in _refresh) refresh(state);
-        string? folder = Path.GetDirectoryName(state.FilePath);
-        if (folder == _folder) return;
-        _folder = folder;
-        _cover.Source = folder == null ? null : LocalArt(folder);
-    }
-
-    // Load only local album covers. The OnLoad cache releases the source file immediately.
-    private static ImageSource? LocalArt(string folder)
-    {
-        if (!MediaFiles.IsLocalPath(folder)) return null;
-        foreach (string name in new[] { "cover.jpg", "folder.jpg", "cover.png", "folder.png" })
-        {
-            try
-            {
-                var file = new FileInfo(Path.Combine(folder, name));
-                if (!file.Exists || file.Length > 8 * 1024 * 1024 || file.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
-                using var stream = file.OpenRead();
-                var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-                var frame = decoder.Frames[0];
-                int w = frame.PixelWidth, h = frame.PixelHeight;
-                if (w < 1 || h < 1 || (long)w * h > 40000000 || w > 4L * h || h > 4L * w) continue;
-                stream.Position = 0;
-                var picture = new BitmapImage();
-                picture.BeginInit();
-                picture.CacheOption = BitmapCacheOption.OnLoad;
-                picture.StreamSource = stream;
-                if (w <= h) picture.DecodePixelWidth = Math.Min(360, w);
-                else picture.DecodePixelHeight = Math.Min(360, h);
-                picture.EndInit();
-                picture.Freeze();
-                return picture;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or
-                ArgumentException or FormatException or InvalidOperationException or System.Runtime.InteropServices.COMException) { }
-        }
-        return null;
+        _cover.Source=state.Artwork;
     }
 
     private SolidColorBrush Paint(string hex)

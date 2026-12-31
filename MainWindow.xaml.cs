@@ -46,6 +46,9 @@ public partial class MainWindow : Window
         };
         _clock.Tick += Tick;
         Stage.MouseLeftButtonUp += StageRelease;
+        Stage.MouseMove += DragPicture;
+        Stage.LostMouseCapture += (_,e) => { if (e.OriginalSource == Stage) CancelClick(); };
+        Stage.MouseLeave += (_,_) => { if (_clickStart != null && !Stage.IsMouseCaptured) CancelClick(); };
         _clickTimer.Tick += CommitClick;
         Deactivated += (_,_) => CancelClick();
     }
@@ -104,6 +107,7 @@ public partial class MainWindow : Window
     {
         CancelClick();
         CancelLyrics();
+        CancelCover();
         CancelSeek();
         _clock.Stop();
         if (_fullscreen) FullscreenDisplay.Mark(new System.Windows.Interop.WindowInteropHelper(this).Handle, false);
@@ -111,6 +115,7 @@ public partial class MainWindow : Window
         SaveSession();
         EndSession();
         ComponentsClosing();
+        MultiVideoClosing();
         NetworkClosing();
         LookClosing();
         CloseUtilities();
@@ -149,6 +154,7 @@ public partial class MainWindow : Window
         if (_engine == null || index < 0 || index >= _items.Count) return;
         CancelClick();
         CancelLyrics();
+        CancelCover();
         CancelSeek();
         SavePosition();
         _index = index;
@@ -228,6 +234,7 @@ public partial class MainWindow : Window
             Checkpoint();
             _info = _engine.AudioInfo();
             if (_prefs.OnlineLyrics) RequestLyrics(false);
+            RequestCover();
             SyncVolume();
             _engine.Rate(_speed);
         }
@@ -273,6 +280,7 @@ public partial class MainWindow : Window
     {
         CancelClick();
         CancelLyrics();
+        CancelCover();
         CancelSeek();
         SavePosition();
         _active = _loaded = false;

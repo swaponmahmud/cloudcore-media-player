@@ -22,6 +22,9 @@ internal sealed class PlayerData
     public Dictionary<string,Listening> Plays { get; set; } = [];
     public List<string> Screenshots { get; set; } = [];
     public bool SingleClickPause { get; set; } = true;
+    public bool DragPicture { get; set; } = true;
+    public bool UhdPriority { get; set; } = true;
+    public bool OnlineCovers { get; set; }
     public bool EdgeSeek { get; set; }
     public bool QueueFolder { get; set; }
     public int WheelStep { get; set; } = 5;

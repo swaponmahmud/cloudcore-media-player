@@ -166,8 +166,8 @@ public partial class MainWindow
             e.Handled = true;
         }
         else if (e.ClickCount == 2 && !_active && _movie != null) { ChooseFiles(true); e.Handled = true; }
-        else if (e.ClickCount == 1 && PlayingVideo && _prefs.SingleClickPause && !_panning)
-            _clickStart = e.GetPosition(Stage);
+        else if (e.ClickCount == 1 && PlayingVideo && !_panning)
+            BeginPictureDrag(e.GetPosition(Stage));
         Focus();
     }
     private void StageMenu(object sender, MouseButtonEventArgs e) { CancelClick(); Reveal(); OptionsMenu(sender, e); }

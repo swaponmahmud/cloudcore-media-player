@@ -43,6 +43,8 @@ public partial class MainWindow
     {
         var panel = new StackPanel { Margin = new Thickness(24, 18, 24, 18) };
         var dialog = Dialog("Audio equalizer", panel);
+        dialog.MaxHeight=SystemParameters.WorkArea.Height-32;
+        dialog.Content=new ScrollViewer {Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         var sliders = new List<Slider>();
         var toolbar = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
         var enabled = new CheckBox { Content = "Equalizer", Foreground = (Brush)FindResource("Ink"),
@@ -101,6 +103,19 @@ public partial class MainWindow
         var reset = new Button { Content = "Reset", Margin = new Thickness(10,0,10,0) };
         reset.Click += (_, _) => ChoosePreset("Flat");
         var done = new Button { Content = "Done", IsCancel = true, Style = (Style)FindResource("Action") };
+        var share=new WrapPanel { Margin=new Thickness(0,10,0,0) };
+        PresetButtons(dialog,share,EqualizerPreset.Classic,
+            ()=>new(EqualizerPreset.Classic,_eqEnabled,_bands.ToArray(),_preamp), p=>{
+                loading=true;
+                for(int i=0;i<sliders.Count;i++) sliders[i].Value=p.Bands[i];
+                p.Bands.CopyTo(_bands,0);
+                presets.SelectedItem="Custom";
+                enabled.IsChecked=_eqEnabled=p.Enabled;
+                _preamp=p.Preamp;
+                loading=false;
+                ApplyEqualizer();
+            });
+        panel.Children.Add(share);
         actions.Children.Add(bass);
         actions.Children.Add(reset);
         actions.Children.Add(done);

@@ -36,7 +36,7 @@ internal static class TimedLyrics
         string url = "https://lrclib.net/api/get?artist_name="+Uri.EscapeDataString(artist)
             +"&track_name="+Uri.EscapeDataString(title)+"&duration="+duration;
         using var request = new HttpRequestMessage(HttpMethod.Get,url);
-        request.Headers.UserAgent.ParseAdd("CCPlayer/4.0 (https://cloudcoresoft.com/)");
+        request.Headers.UserAgent.ParseAdd($"CCPlayer/{typeof(TimedLyrics).Assembly.GetName().Version!.ToString(3)} (https://cloudcoresoft.com/)");
         using var response = await client.SendAsync(request,cancel).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NotFound) return false;
         response.EnsureSuccessStatusCode();

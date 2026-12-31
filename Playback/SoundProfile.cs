@@ -7,6 +7,9 @@ internal sealed class SoundProfile
     public bool Enabled { get; set; }
     public bool Night { get; set; }
     public bool Speech { get; set; }
+    public int Surround { get; set; }
+    public int VocalCut { get; set; }
+    public int OrbitSeconds { get; set; }
     public int Bass { get; set; }
     public int Treble { get; set; }
     public int Balance { get; set; }
@@ -20,6 +23,9 @@ internal sealed class SoundProfile
     {
         if (Bands?.Length != Centers.Length) Bands = new int[Centers.Length];
         for (int i = 0; i < Bands.Length; i++) Bands[i] = Math.Clamp(Bands[i], -12, 12);
+        Surround = Math.Clamp(Surround,0,100);
+        VocalCut = Math.Clamp(VocalCut,0,100);
+        OrbitSeconds = OrbitSeconds==0 ? 0 : Math.Clamp(OrbitSeconds,4,30);
         Bass = Math.Clamp(Bass, -12, 12);
         Treble = Math.Clamp(Treble, -12, 12);
         Preamp = Math.Clamp(Preamp, -18, 6);
@@ -77,6 +83,7 @@ internal sealed class StereoProcessor
 
     private readonly Section[] _sections;
     private readonly bool _night;
+    private readonly SpatialProcessor? _space;
     private readonly double _left, _right;
     private double _envelope;
 
@@ -91,6 +98,7 @@ internal sealed class StereoProcessor
         if (s.Speech) { sections.Add(new(2200, 4.5, .85)); sections.Add(new(150, -3, shelf:-1)); }
         _sections = [..sections];
         _night = s.Night;
+        if (s.Surround>0 || s.VocalCut>0 || s.OrbitSeconds>0) _space=new SpatialProcessor(s);
         double gain = Math.Pow(10, s.Preamp / 20d);
         _left = gain * Math.Min(1, (100 - s.Balance) / 100d);
         _right = gain * Math.Min(1, (100 + s.Balance) / 100d);
@@ -99,6 +107,7 @@ internal sealed class StereoProcessor
     internal void Clear()
     {
         _envelope = 0;
+        _space?.Clear();
         foreach (ref var section in _sections.AsSpan()) section.Clear();
     }
 
@@ -109,6 +118,7 @@ internal sealed class StereoProcessor
         {
             double l = samples[i], r = samples[i + 1];
             foreach (ref var section in _sections.AsSpan()) section.Process(ref l, ref r);
+            _space?.Process(ref l,ref r);
             double scale = level;
             if (_night)
             {

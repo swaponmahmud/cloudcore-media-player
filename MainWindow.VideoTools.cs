@@ -42,6 +42,7 @@ public partial class MainWindow
     {
         if (_engine == null || !_active) return;
         if (_pictureInPicture && _music == true) ExitPictureInPicture();
+        UpdateVideoFraming();
         if (_rotatePosition is long position && _engine.State==PlaybackState.Playing && (_engine.HasVideo || Current?.IsAudio==true))
         {
             if (position > 0 && _engine.Seekable) _engine.Seek(position);
@@ -74,6 +75,8 @@ public partial class MainWindow
     private void ResetPlaybackTools()
     {
         _loop.Clear();
+        ResetFraming();
+        ResetClip();
         _pauseOnRotation = false;
         _rotatePosition = null;
         _rotateAudio = _rotateSubtitle = null;
@@ -89,6 +92,8 @@ public partial class MainWindow
 
     private void VideoToolsClosing()
     {
+        CancelBarScan();
+        ClipClosing();
         HideThumbnail();
         _bookmarks?.Dispose();
         _ = _previewDecoder.DisposeAsync();
@@ -96,6 +101,12 @@ public partial class MainWindow
 
     private void AddVideoTools(ContextMenu menu)
     {
+        Add(menu, "Four local videos…", ShowFourVideos);
+        Add(menu, "Prioritize 4K / 8K playback", () => {
+            _prefs.UhdPriority = !_prefs.UhdPriority;
+            UpdateUhdPriority();
+            SaveSession();
+        }, _prefs.UhdPriority);
         if (!_prefs.PrivateMode) Add(menu, "Screenshot gallery…", () => ShowGallery(true));
         if (!_pictureInPicture)
             Add(menu, "Always on top", () =>
@@ -112,6 +123,8 @@ public partial class MainWindow
         {
             Add(menu, _pictureInPicture ? "Restore full player" : "Picture in picture", TogglePictureInPicture);
             Add(menu, "Zoom and color…", ShowPictureAdjustments);
+            Add(menu, "Crop & remove black bars…", ShowFraming);
+            AddClipTools(menu);
             Add(menu, "360° mouse pan", TogglePan, _panning);
             if (!_prefs.PrivateMode && Current.IsLocal) Add(menu, "Skip intro & outro…", EpisodeSettings);
             Add(menu, $"Rotate video    {_rotation}°", () =>
@@ -234,6 +247,8 @@ public partial class MainWindow
         DropIncoming();
         _engine?.Dispose();
         _engine = replacement;
+        _geometryApplied = null;
+        _nextSizeCheck = 0;
         ConfigureSound(replacement);
         _rotation = rotation;
         ApplyEqualizer();

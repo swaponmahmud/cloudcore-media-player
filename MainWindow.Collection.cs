@@ -39,6 +39,9 @@ public partial class MainWindow
         var automatic=new MenuItem{Header=T("Automatic volume normalization"),IsChecked=_prefs.Normalize};
         automatic.Click+=(_,_)=>Set(_prefs.ListeningMode,!_prefs.Normalize);
         effects.Items.Add(automatic);
+        var pro=new MenuItem { Header="Adjustable surround, 8D & karaoke…" };
+        pro.Click+=(_,_)=>ShowSound();
+        effects.Items.Add(pro);
         menu.Items.Add(effects);
     }
 

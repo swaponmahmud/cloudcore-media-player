@@ -26,15 +26,16 @@ public partial class MainWindow
     {
         _clickTimer.Stop();
         _clickStart = null;
+        _dragTarget = null;
+        _ignoreClick = false;
+        if (Stage?.IsMouseCaptured == true) Stage.ReleaseMouseCapture();
     }
 
     private void StageRelease(object sender, MouseButtonEventArgs e)
     {
-        if (_clickStart is not Point down) return;
-        _clickStart = null;
-        var diff = e.GetPosition(Stage) - down;
-        if (Math.Abs(diff.X) >= SystemParameters.MinimumHorizontalDragDistance ||
-            Math.Abs(diff.Y) >= SystemParameters.MinimumVerticalDragDistance) return;
+        if (_clickStart == null) return;
+        if (FinishPictureDrag(e.GetPosition(Stage))) { e.Handled = true; return; }
+        if (!_prefs.SingleClickPause) return;
         _clickTimer.Interval = TimeSpan.FromMilliseconds(System.Windows.Forms.SystemInformation.DoubleClickTime);
         _clickTimer.Start();
     }
@@ -138,6 +139,8 @@ public partial class MainWindow
     {
         var panel = new StackPanel { Margin = new Thickness(24) };
         var dialog = Dialog("Playback controls", panel);
+        dialog.MaxHeight=SystemParameters.WorkArea.Height-32;
+        dialog.Content=new ScrollViewer {Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         CheckBox Option(string text, bool enabled)
         {
             var box = new CheckBox { Content = text, Foreground = dialog.Foreground, IsChecked = enabled, Margin = new Thickness(0,0,0,14) };
@@ -145,6 +148,7 @@ public partial class MainWindow
             return box;
         }
         var single = Option("Click video to play or pause", _prefs.SingleClickPause);
+        var drag = Option("Drag left or right on the video to seek", _prefs.DragPicture);
         var edges = Option("Double-click the sides to skip 10 seconds", _prefs.EdgeSeek);
         var folder = Option("Queue videos from the same folder when opening a file", _prefs.QueueFolder);
         var volume = Field(panel, "Volume change per wheel notch (1–25%)", _prefs.WheelStep.ToString());
@@ -153,6 +157,7 @@ public partial class MainWindow
         bar.Children.Add(MusicButton("Save", () => {
             if (!int.TryParse(volume.Text, out int step) || step is < 1 or > 25) { help.Text = "Enter a value from 1 to 25."; return; }
             _prefs.SingleClickPause = single.IsChecked == true;
+            _prefs.DragPicture = drag.IsChecked == true;
             _prefs.EdgeSeek = edges.IsChecked == true;
             _prefs.QueueFolder = folder.IsChecked == true;
             _prefs.WheelStep = step;

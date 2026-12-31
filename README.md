@@ -1,14 +1,19 @@
 # Cloud Core Media Player
 
-**[Download Setup.exe for Windows x64](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/Setup.exe)** · [Pre-release notes](https://github.com/swaponmahmud/cloudcore-media-player/releases/tag/cloud-core-media-player-v4.0.0-preview.1) · [SHA-256](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/Setup.exe.sha256)
+**[Download Setup.exe for Windows x64](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/Setup.exe)** · [Pre-release notes](https://github.com/swaponmahmud/cloudcore-media-player/releases/tag/cloud-core-media-player-v5.0.0-preview.1) · [SHA-256](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/Setup.exe.sha256)
 
-**CC Player 4.0.0** is a Windows x64 media player from [CloudCoreSoft](https://cloudcoresoft.com/). It uses .NET 10 WPF and ships with VideoLAN LibVLC 3.0.24. No separate VLC installation or codec pack is required.
+**CC Player 5.0.0** is a Windows x64 media player from [CloudCoreSoft](https://cloudcoresoft.com/). It uses .NET 10 WPF and ships with VideoLAN LibVLC 3.0.24. No separate VLC installation or codec pack is required.
 
-[Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/CCPlayer-4.0.0-win-x64-portable.zip) · [New features and settings](Features.md) · [Live TV guide](TvGuide.md)
+[Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/CCPlayer-5.0.0-win-x64-portable.zip) · [New features and settings](Features.md) · [Live TV guide](TvGuide.md)
 
 [Media studio and AI](Studio.md) · [TV and network devices](Network.md) · [Appearance and Winamp skins](Look.md)
 
-**New in CC Player 4.0.0**
+**New in CC Player 5.0.0**
+
+- **[Advanced video](Features.md#advanced-video)** adds drag-to-seek, zoom and crop with black-bar detection, 4K and 8K playback priority, [clip export](Studio.md) and [a four-video grid](MultiVideo.md).
+- **[Advanced audio](Features.md#advanced-audio)** adds virtual surround, 8D headphone orbit, karaoke vocal reduction, [automatic album covers](CoverArt.md) and shareable EQ presets.
+
+**Also available**
 
 Open **Media Center** to find AmaderFTP movies, search categories or load Live TV. Pair a phone with the QR under **Tools → Network & devices**. Availability depends on the provider network.
 
@@ -23,22 +28,22 @@ Open **Media Center** to find AmaderFTP movies, search categories or load Live T
 
 Play local files, playlists and network streams in one window. Open **Tools** for video adjustments, bookmarks, a music library, lyrics, live TV and dual subtitles. Choose **Settings → Preferences** for Bengali controls, shortcut editing, session restore and optional update notifications.
 
-**4.0.0 Preview 1.** GitHub signs the [build provenance](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/CCPlayer-4.0.0.sigstore.json). Setup.exe and the player have no Windows Authenticode signature. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
+**5.0.0 Preview 1.** GitHub signs the [build provenance](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/CCPlayer-5.0.0.sigstore.json). Setup.exe and the player have no Windows Authenticode signature. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
 
 ![CC Player desktop window with playback controls](docs/player.png)
 
 ## Verify this build
 
-GitHub Actions signs the build provenance for Setup.exe, the portable ZIP and the checksum file. The Windows executables have no Authenticode signature. Verify the files against the CloudCoreSoft project with [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). The [Sigstore bundle](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v4.0.0-preview.1/CCPlayer-4.0.0.sigstore.json) contains the signed attestation.
+GitHub Actions signs the build provenance for Setup.exe, the portable ZIP and the checksum file. The Windows executables have no Authenticode signature. Verify the files against the CloudCoreSoft project with [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). The [Sigstore bundle](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/CCPlayer-5.0.0.sigstore.json) contains the signed attestation.
 
 ```powershell
-gh attestation verify Setup.exe --repo swaponmahmud/cloudcore-media-player --signer-workflow swaponmahmud/cloudcore-media-player/.github/workflows/cc-player-400-preview.yml --source-ref refs/heads/main --deny-self-hosted-runners
-gh attestation verify CCPlayer-4.0.0-win-x64-portable.zip --repo swaponmahmud/cloudcore-media-player --bundle CCPlayer-4.0.0.sigstore.json --deny-self-hosted-runners
+gh attestation verify Setup.exe --repo swaponmahmud/cloudcore-media-player --signer-workflow swaponmahmud/cloudcore-media-player/.github/workflows/cc-player-500-preview.yml --source-ref refs/heads/main --deny-self-hosted-runners
+gh attestation verify CCPlayer-5.0.0-win-x64-portable.zip --repo swaponmahmud/cloudcore-media-player --bundle CCPlayer-5.0.0.sigstore.json --deny-self-hosted-runners
 ```
 
 ## Get updates from GitHub
 
-If you have 1.2.5 or earlier, run the 4.0.0 installer once to get the updater. In 1.2.6 and later, open **About CC Player** and select **Check for updates**. This preview includes pre-releases by default. Clear the checkbox before checking to see only stable releases for this session.
+If you have 1.2.5 or earlier, run the 5.0.0 installer once to get the updater. In 1.2.6 and later, open **About CC Player** and select **Check for updates**. This preview includes pre-releases by default. Clear the checkbox before checking to see only stable releases for this session.
 
 If 1.2.6 or 2.0.0 reports a timeout, download **Setup.exe** from the release page in your browser and install it once. The improved download retries introduced in 2.0.1 are included.
 
@@ -52,7 +57,7 @@ A transfer has a 45-second network inactivity limit. There is no fixed 15-minute
 
 Save any playlists or other work you want to keep, close all CC Player windows and run **Setup.exe**. Review the file association checkbox before clicking **Install**. Approve the installation if Windows asks. Setup checks the x64 .NET Desktop and Core runtimes against the application's requirements. If a compatible pair is present, setup skips the runtime download. Otherwise it downloads Microsoft .NET Desktop Runtime 10.0.15 over HTTPS, verifies its SHA-512 checksum and installs it first. If this step fails, check the setup log, restore connectivity if necessary and retry **Setup.exe**.
 
-Setup installs the app under `%ProgramFiles%\CloudCoreSoft\Cloud Core Media Player` and creates a Start menu shortcut. To upgrade, close any older preview copies and run the 4.0.0 preview installer under your usual account. Keep the existing skin preferences. If an older profile has a custom audio skin, opening the updated player without a file will show that audio skin until you choose otherwise.
+Setup installs the app under `%ProgramFiles%\CloudCoreSoft\Cloud Core Media Player` and creates a Start menu shortcut. To upgrade, close any older preview copies and run the 5.0.0 preview installer under your usual account. Keep the existing skin preferences. If an older profile has a custom audio skin, opening the updated player without a file will show that audio skin until you choose otherwise.
 
 ### Open files in the same window
 
@@ -135,6 +140,7 @@ Local resume positions are stored in SQLite in `%LOCALAPPDATA%\CloudCoreSoft\CC 
 | Enter | Toggle full screen during playing or paused video. In a focused playlist, play the selected item. |
 | F or F11 / Esc | Toggle full screen / restore the previous window |
 | Click video | Play / pause |
+| Drag across video | Seek backward or forward on release |
 | Ctrl + wheel / Shift + wheel | Video zoom / brightness |
 | Ctrl + G | Go to a time |
 | Double-click video / Full screen button | Toggle full screen on the current monitor. With edge seeking on, double-click the center. |
@@ -219,7 +225,7 @@ Use separate disposable snapshots for these checks.
 
 ### Empty window and upgrade checks
 
-1. In 1.2.2, save a custom audio skin followed by a video skin so the older profile starts on video. Close all windows, upgrade with the 4.0.0 installer and launch without a file. Confirm the custom audio skin appears and both saved skins remain selected.
+1. In 1.2.2, save a custom audio skin followed by a video skin so the older profile starts on video. Close all windows, upgrade with the 5.0.0 installer and launch without a file. Confirm the custom audio skin appears and both saved skins remain selected.
 2. On a fresh profile, select PowerMP3 followed by WMP 9 Classic. Verify **When empty** defaults to **Audio player**. Save and restart without a file. Repeat on another fresh profile in reverse order. Confirm both start with PowerMP3.
 3. Explicitly choose **When empty → Video player**, save and restart. Confirm the empty window uses the video skin. Play music, open a video and stop playback. Check the audio skin, video skin and saved empty layout in sequence.
 4. Preview a different empty layout and choose **Cancel**. Restart and check that the previous layout remains. Repeat the explicit choice and restart checks with **CC Modern** in one row and a distinct skin in the other.
@@ -228,14 +234,14 @@ Use separate disposable snapshots for these checks.
 
 Use a new three-part numeric version for every installer, including previews. Both Windows Installer and the updater compare the major, minor and patch numbers. A different tag suffix alone cannot upgrade an installed build. Update `Directory.Build.props` and `app.manifest` together and set `IncludePreviewUpdates` to `false` for stable builds.
 
-Publish to [GitHub Releases](https://github.com/swaponmahmud/cloudcore-media-player/releases) using tags such as `cloud-core-media-player-v4.0.0-preview.1` or `cloud-core-media-player-v4.0.0`. Attach the verified **Setup.exe** and its **Setup.exe.sha256** checksum. The updater checks up to 100 recent releases and requires the GitHub asset's own SHA-256 digest. It does not rely on the text in the release notes.
+Publish to [GitHub Releases](https://github.com/swaponmahmud/cloudcore-media-player/releases) using tags such as `cloud-core-media-player-v5.0.0-preview.1` or `cloud-core-media-player-v5.0.0`. Attach the verified **Setup.exe** and its **Setup.exe.sha256** checksum. The updater checks up to 100 recent releases and requires the GitHub asset's own SHA-256 digest. It does not rely on the text in the release notes.
 
 After a Release build, the following optional checks exercise the About dialog against a local bundle and download the newest public release for verification. Neither starts Setup. Replace the paths and expected version to match the release being tested.
 
 ```powershell
 $smoke = ".\Smoke\bin\Release\net10.0-windows\win-x64\Smoke.dll"
 dotnet $smoke --verify-update-file "C:\path\to\Setup.exe"
-dotnet $smoke --verify-update-feed 4.0.0
+dotnet $smoke --verify-update-feed 5.0.0
 ```
 
 Review the third-party notices and complete all Windows installation checks before a stable release.

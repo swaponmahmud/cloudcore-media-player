@@ -21,6 +21,7 @@ internal sealed class PowerDeck : Canvas
     private readonly Brush _cyan = Paint("#73EDFF"), _muted = Paint("#B8B5CC");
     private bool _available, _playing;
     private string _key = "";
+    private Image _art = null!;
     private int _phase;
 
     private static Color ColorOf(string color) => (Color)ColorConverter.ConvertFromString(color);
@@ -202,6 +203,7 @@ internal sealed class PowerDeck : Canvas
             t.RenderTransformOrigin = new Point(.5, .5);
             t.RenderTransform = new RotateTransform(-46);
         }
+        _art=Put(new Image { Stretch=Stretch.UniformToFill },27,167,100,100);
         Hit(25, 165, 104, 104, "Open audio or video", "open");
     }
 
@@ -341,6 +343,7 @@ internal sealed class PowerDeck : Canvas
 
     internal void Update(DeckState s)
     {
+        _art.Source=s.Artwork;
         _available = s.Active || s.Items.Length != 0;
         _playing = s.Playing;
         _rate.Text = string.IsNullOrWhiteSpace(s.Rate) ? "Power MP3" : s.Rate;

@@ -87,7 +87,8 @@ public partial class MainWindow
 
     internal void AddAudioTools(ContextMenu menu)
     {
-        Add(menu, "31-band EQ & output…", ShowSound);
+        Add(menu, "Pro audio · EQ, surround & 8D…", ShowSound);
+        AddCoverTools(menu);
         Add(menu, "Automatic lyrics…", LyricsOptions, _prefs.OnlineLyrics);
         Add(menu, "Music library…", ShowMusicLibrary);
         AddCollectionTools(menu);

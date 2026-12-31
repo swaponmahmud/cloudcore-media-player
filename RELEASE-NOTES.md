@@ -1,3 +1,44 @@
+# Cloud Core Media Player 5.0.0 Preview 1
+
+**Windows x64 · Pre-release · Publisher: CloudCoreSoft**
+
+[Download Setup.exe](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/Setup.exe) · [Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/CCPlayer-5.0.0-win-x64-portable.zip) · [Setup checksum](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/Setup.exe.sha256)
+
+### Advanced video
+
+- Drag left or right on a video to seek. Release to jump without changing the paused state.
+- Zoom with Ctrl + wheel. Choose a crop ratio, fill the player, trim individual edges or detect black bars in a local video.
+- Prioritize 4K and 8K playback by suspending extra timeline thumbnail decoding until you pause.
+- Mark clip boundaries while watching a local file and export the selected interval using FFmpeg.
+- Play up to four local videos together. Press 1–4 to choose which one you hear.
+
+### Advanced audio
+
+- Adjust virtual stereo surround, try 8D headphone orbit and reduce centered vocals for karaoke under **Tools → Music tools → Pro audio**. Check **Enable processing** and select **Save & apply**.
+- Use local artwork or opt into automatic album covers. Online lookup sends artist and title to MusicBrainz and uses Cover Art Archive for images. Private mode blocks online lookup.
+- Share custom 10-band and 31-band EQ presets as `.cceq` files. Import them in the editor with the matching band count.
+
+### Install or update
+
+Save your playlist, close the player and run **Setup.exe**. Setup checks for the x64 .NET 10 Desktop Runtime and installs it from Microsoft if missing. For an in-app upgrade from 4.0.0, open **About CC Player**, select **Include pre-releases**, then **Check for updates → Download update → Install update**. Use Component Manager for optional FFmpeg clip export.
+
+For portable use, install the runtime separately and extract the ZIP to a writable folder. Keep the marker file beside the executable and preserve the **Profile** folder when upgrading.
+
+### Verify this build
+
+GitHub Actions signs the build provenance for Setup.exe, the portable ZIP and the checksum file. The Windows executables have no Authenticode signature. Verify the files against the CloudCoreSoft project with [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). The [Sigstore bundle](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v5.0.0-preview.1/CCPlayer-5.0.0.sigstore.json) contains the signed attestation.
+
+```powershell
+gh attestation verify Setup.exe --repo swaponmahmud/cloudcore-media-player --signer-workflow swaponmahmud/cloudcore-media-player/.github/workflows/cc-player-500-preview.yml --source-ref refs/heads/main --deny-self-hosted-runners
+gh attestation verify CCPlayer-5.0.0-win-x64-portable.zip --repo swaponmahmud/cloudcore-media-player --bundle CCPlayer-5.0.0.sigstore.json --deny-self-hosted-runners
+```
+
+### Preview limitations
+
+Windows 11 and clean-machine installation checks with and without the runtime are pending. Short 4K and 8K test files do not establish performance for every bitrate or device. The four videos have independent clocks. Clip export requires a seekable local video. Virtual surround is a stereo effect without Dolby certification. Vocal reduction can affect instruments. Album-cover matches depend on provider availability and may show a different edition.
+
+See [Features](Features.md) for playback controls and setup details.
+
 # Cloud Core Media Player 4.0.0 Preview 1
 
 **Windows x64 · Pre-release · Publisher: CloudCoreSoft**

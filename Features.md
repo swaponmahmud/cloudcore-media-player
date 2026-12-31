@@ -1,8 +1,30 @@
-# CC Player 4.0.0 feature guide
+# CC Player 5.0.0 feature guide
 
 Use **Tools** in Modern Glass Pro or right-click in any player layout. Video-specific options appear after a file opens. Press **Ctrl+,** to reach Settings from a classic skin.
 
-## New playback controls
+## Advanced video
+
+- **Drag to seek.** Drag left or right across the video and release at the displayed time. A paused video stays paused. Turn this off under **Tools → Playback controls**. With 360° mouse pan active, dragging moves the view instead.
+- **Zoom and crop.** Use **Ctrl + wheel** for zoom. Under **Tools → Video tools → Crop & remove black bars**, choose **Fill player**, a ratio or **Manual** to trim each edge. **Detect bars** samples an unrotated, seekable local video. Dark scenes and changing borders can affect detection. Use **Original** to restore the full picture. Cropping resets zoom and aspect ratio and leaves the file untouched.
+- **4K and 8K.** With **Prioritize 4K / 8K playback** on, the timeline shows times during UHD playback and reserves thumbnail decoding for pauses. Decoder settings remain under **Tools → System & privacy**. Performance depends on your GPU, CPU, codec, bitrate and frame rate.
+- **[Cut a clip](Studio.md).** Mark the start and end during local playback, adjust both times in **Cut & export clip**, then export to a new file. Install FFmpeg through Component Manager or select your own copy.
+- **[Four local videos](MultiVideo.md).** Choose **Four local videos** to open up to four files. Control playback separately or as a group. Press **1–4** to choose a single audio source. The main window stays paused when you close the grid.
+
+![Video framing with automatic and manual crop controls](docs/crop.png)
+
+## Advanced audio
+
+Under **Tools → Music tools → Pro audio · EQ, surround & 8D**, check **Enable processing**, choose the effect, then **Save & apply**.
+
+- **Surround** widens the stereo image with delayed reflections. This is a virtual stereo effect. It does not implement Dolby decoding or discrete multi-speaker output.
+- **8D headphone orbit** moves sound around the listener. Adjust the time for one orbit from 4 to 30 seconds. Try headphones first at a low volume.
+- **Vocal cut** reduces centered voices for karaoke. The effect can also reduce centered instruments and leave off-center vocals audible.
+- **Share an EQ preset.** Export a `.cceq` file and import it in the matching 10-band or 31-band editor. Review imported values before saving. The file excludes output device identifiers and media paths.
+- **[Automatic album covers](CoverArt.md).** Local images and supported embedded artwork work offline. Enable missing-cover lookup under **Music tools → Automatic album covers** to use MusicBrainz and Cover Art Archive. Online matching is off by default and unavailable in private mode.
+
+![Pro audio controls for equalization, surrounding sound, headphone orbit and vocal reduction](docs/sound.png)
+
+## Playback controls
 
 ### Mouse and keyboard
 
@@ -14,7 +36,7 @@ Turn on **Queue videos from the same folder** to add up to 10,000 videos on a si
 
 ### Music and sound
 
-Under **Tools → Music tools → 31-band EQ & output**, adjust the 20 Hz–20 kHz bands, bass, treble, preamp and left/right balance. Select night compression for loud peaks or dialogue enhancement for speech. Choose **Save & apply**. The ten-band controls on legacy skins remain available. Lower the preamp if boosted bands cause distortion.
+Under **Tools → Music tools → Pro audio · EQ, surround & 8D**, adjust the 20 Hz–20 kHz bands, bass, treble, preamp and left/right balance. Select night compression for loud peaks or dialogue enhancement for speech. Choose **Save & apply**. The ten-band controls on legacy skins remain available. Lower the preamp if boosted bands cause distortion.
 
 Stereo processing and device selection use 48 kHz stereo PCM. Pair Bluetooth headphones or speakers in Windows before opening this panel. Switching devices or enabling processing reloads the current item. Live streams return to the live edge. Use **Reset**, then **Save & apply**, to return to Windows default playback.
 
@@ -94,6 +116,6 @@ See the [Live TV guide](TvGuide.md) for M3U, HLS, JSON, favourites, logos, XMLTV
 
 ## Portable use
 
-Extract **CCPlayer-4.0.0-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
+Extract **CCPlayer-5.0.0-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
 
 For a portable update, close the app, extract a new portable ZIP into a fresh directory and copy your Profile directory over. About downloads the regular installer, which installs the desktop edition. GitHub startup alerts are optional and never launch setup automatically.

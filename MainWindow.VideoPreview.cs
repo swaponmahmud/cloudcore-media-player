@@ -64,9 +64,20 @@ public partial class MainWindow
         long key = Math.Min(time / 1000 * 1000, Math.Max(0, _engine.Length - 250));
         _thumbnail ??= CreateThumbnail();
         var point = e.GetPosition(this);
-        _thumbnail.HorizontalOffset = Math.Clamp(point.X - 102, 0, Math.Max(0, ActualWidth - 204));
-        _thumbnail.VerticalOffset = target.TranslatePoint(new Point(), this).Y - 154;
+        bool timeOnly=SuppressExtraDecode;
+        if (timeOnly && _thumbnailRequest!=null) HideThumbnail();
+        _previewImage.Visibility=timeOnly ? Visibility.Collapsed : Visibility.Visible;
+        double width=timeOnly ? 86 : 204;
+        _thumbnail.HorizontalOffset = Math.Clamp(point.X - width/2, 0, Math.Max(0, ActualWidth - width));
+        _thumbnail.VerticalOffset = target.TranslatePoint(new Point(), this).Y - (timeOnly ? 46 : 154);
         _previewTime.Text = Clock(time);
+        if (timeOnly)
+        {
+            _hoverAt=-1;
+            _previewImage.Source=null;
+            _thumbnail.IsOpen=true;
+            return;
+        }
         if (_hoverAt == key) return;
         HideThumbnail();
         _hoverAt = key;
