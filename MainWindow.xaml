@@ -127,7 +127,7 @@
             <TextBlock x:Name="Elapsed" Text="00:00" FontSize="12" Foreground="#C5D1E2" VerticalAlignment="Center"/>
             <TextBlock x:Name="Duration" Text="00:00" DockPanel.Dock="Right" FontSize="12" Foreground="#C5D1E2" VerticalAlignment="Center"/>
             <Slider x:Name="Timeline" Maximum="1" IsEnabled="False" Margin="12,0" AutomationProperties.Name="Playback position"
-                    PreviewMouseLeftButtonDown="SeekBegin" PreviewMouseLeftButtonUp="SeekEnd" LostMouseCapture="SeekLost" ValueChanged="PreviewTime"/>
+                    PreviewMouseMove="SeekMove" PreviewMouseLeftButtonUp="SeekEnd" LostMouseCapture="SeekLost" ValueChanged="PreviewTime"/>
           </DockPanel>
           <Grid x:Name="Transport" Margin="0,6,0,0" Height="50">
             <StackPanel x:Name="SoundGroup" Orientation="Horizontal" HorizontalAlignment="Left">

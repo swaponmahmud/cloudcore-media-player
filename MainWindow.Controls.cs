@@ -15,14 +15,39 @@ public partial class MainWindow
         var t = TimeSpan.FromMilliseconds(Math.Max(0, ms));
         return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes:00}:{t.Seconds:00}";
     }
-    private void SeekBegin(object sender, MouseButtonEventArgs e) => _drag = true;
-    private void SeekEnd(object sender, MouseButtonEventArgs e) => CommitSeek();
-    private void SeekLost(object sender, MouseEventArgs e) => CommitSeek();
-    private void CommitSeek()
+    private void SeekBegin(object sender, MouseButtonEventArgs e)
+    {
+        if (!_active || !Timeline.IsEnabled || _engine?.Seekable != true) return;
+        _drag = true;
+        // Track clicks have already moved the slider. Thumb drags retain native capture.
+        if (e.Handled) Timeline.CaptureMouse();
+        Elapsed.Text = Clock((long)Timeline.Value);
+    }
+
+    private void SeekMove(object sender, MouseEventArgs e)
+    {
+        if (!_drag || !Timeline.IsMouseCaptured || e.LeftButton != MouseButtonState.Pressed) return;
+        if (Timeline.Template.FindName("PART_Track", Timeline) is Track track)
+        {
+            var value = track.ValueFromPoint(e.GetPosition(track));
+            if (double.IsFinite(value)) Timeline.Value = Math.Clamp(value, Timeline.Minimum, Timeline.Maximum);
+        }
+    }
+
+    private void SeekEnd(object sender, MouseButtonEventArgs e)
     {
         if (!_drag) return;
+        long target = (long)Timeline.Value;
+        CancelSeek();
+        UserSeek(target);
+    }
+
+    private void SeekLost(object sender, MouseEventArgs e) => _drag = false;
+
+    private void CancelSeek()
+    {
         _drag = false;
-        UserSeek((long)Timeline.Value);
+        if (Timeline.IsMouseCaptured) Timeline.ReleaseMouseCapture();
     }
     private void PreviewTime(object sender, RoutedPropertyChangedEventArgs<double> e)
     {

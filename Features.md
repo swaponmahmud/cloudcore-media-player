@@ -1,8 +1,10 @@
-# CC Player 3.0.0 feature guide
+# CC Player 3.0.1 feature guide
 
 Use **Tools** in CC Modern or right-click in any player layout. Video-specific options appear after a file opens. Press **Ctrl+,** to reach Settings from a classic skin.
 
 ## New playback controls
+
+In Modern Glass and custom color themes, click the timeline to jump to a time or drag and release to seek. This works during playback and while paused. A live stream needs a seekable buffer for this control to work.
 
 **Continue watching** lists recent local videos with saved positions. History must be on. CC Player saves progress for videos at least 20 seconds long after two seconds of playback and clears the position near the end. Selecting a card resumes the video. **Ctrl+S** saves a PNG during playback. **Video tools → Screenshot gallery** opens the most recent 200 saved screenshots.
 
@@ -70,6 +72,6 @@ See the [Live TV guide](TvGuide.md) for M3U, HLS, JSON, favourites, logos, XMLTV
 
 ## Portable use
 
-Extract **CCPlayer-3.0.0-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
+Extract **CCPlayer-3.0.1-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
 
 For a portable update, close the app, extract a new portable ZIP into a fresh directory and copy your Profile directory over. About downloads the regular installer, which installs the desktop edition. GitHub startup alerts are optional and never launch setup automatically.

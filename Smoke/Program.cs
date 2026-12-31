@@ -45,6 +45,12 @@ internal static partial class Program
                 TestUpdateDialog(setup);
                 return 0;
             }
+            if (args is ["--verify-seeking"])
+            {
+                MediaSamples.Create(dir);
+                TestTimelineInput(dir);
+                return 0;
+            }
             LibraryTests.Run(dir);
             TestTvTools(dir);
             TestPreferences(dir);
@@ -98,6 +104,7 @@ internal static partial class Program
                 if (!sample.IsAudio) Check(player.Resolution.Length > 0, sample.Kind + " rendered video");
                 player.Stop();
             }
+            TestTimelineInput(dir);
             TestWindow(dir);
             return 0;
         }

@@ -33,6 +33,8 @@ public partial class MainWindow : Window
         _hardware = _prefs.Decoder != "none";
         _profilePath = testing ? profilePath : App.IsVerification ? null : SkinPreferences.Location;
         InitializeComponent();
+        // Slider handles move-to-point presses before a normal XAML handler can see them.
+        Timeline.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(SeekBegin), handledEventsToo: true);
         SourceInitialized += InitializeDisplay;
         LoadSkins();
         Queue.ItemsSource = _items;
@@ -95,6 +97,7 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        CancelSeek();
         _clock.Stop();
         if (_fullscreen) FullscreenDisplay.Mark(new System.Windows.Interop.WindowInteropHelper(this).Handle, false);
         SavePosition();
@@ -134,6 +137,7 @@ public partial class MainWindow : Window
     private void Start(int index)
     {
         if (_engine == null || index < 0 || index >= _items.Count) return;
+        CancelSeek();
         SavePosition();
         _index = index;
         _info = ("-- kHz", "-- Kbps");
@@ -254,6 +258,7 @@ public partial class MainWindow : Window
 
     private void StopPlayback()
     {
+        CancelSeek();
         SavePosition();
         _active = _loaded = false;
         EndSession();

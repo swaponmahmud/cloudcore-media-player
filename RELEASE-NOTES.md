@@ -1,3 +1,23 @@
+# Cloud Core Media Player 3.0.1 Preview 1
+
+**Windows x64 · Pre-release · Publisher: CloudCoreSoft**
+
+[Download Setup.exe](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.1-preview.1/Setup.exe) · [Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.1-preview.1/CCPlayer-3.0.1-win-x64-portable.zip) · [Setup checksum](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.1-preview.1/Setup.exe.sha256)
+
+## Mouse seeking fix
+
+Click anywhere on the playback timeline in Modern Glass or a custom color theme to jump forward or backward. Drag to choose a position and release to seek. If playback is paused, it stays paused. The fix covers seekable audio and video. Live streams without a seekable buffer still cannot jump to an arbitrary time.
+
+The previous WPF slider could move visually while the player missed the click and continued from the old position. The player now receives the track press even when the slider has already handled it. An interrupted drag or a file change cancels the pending seek.
+
+## Install or update
+
+From CC Player 3.0.0, open **About → Include pre-releases → Check for updates → Download update → Install update**. Or close the player and run **Setup.exe**. The installer checks for Microsoft .NET Desktop Runtime 10 x64 and downloads the verified prerequisite if needed. For portable use, extract the ZIP to a writable folder and keep your Profile folder. Portable mode requires the runtime to be installed.
+
+Setup is unsigned. Windows 11, clean installation with and without the runtime, and a complete installed upgrade still need manual verification.
+
+---
+
 # Cloud Core Media Player 3.0.0 Preview 1
 
 **Windows x64 · Pre-release · Publisher: CloudCoreSoft**
