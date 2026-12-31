@@ -12,14 +12,25 @@ internal sealed record PlayerSkin(string Id, string Name)
         Modern,
         new("classic", "WMP 9 Classic"),
         new("dvd", "PowerDVD 11"),
-        new("divx", "DivX Classic")
+        new("divx", "DivX Classic"),
+        new("wmp11", "WMP 11"),
+        new("wmp12", "WMP 12"),
+        new("kmp", "KMPlayer Classic"),
+        new("gom", "GOM Classic"),
+        new("real", "RealPlayer"),
+        new("custom", "Custom")
     ];
     internal static readonly PlayerSkin[] Audio =
     [
         Modern,
         new("winamp", "Winamp Classic"),
         new("ultra", "PowerMP3"),
-        new("jukebox", "LCG Jukebox")
+        new("jukebox", "LCG Jukebox"),
+        new("jet", "JetAudio"),
+        new("aimp", "AIMP"),
+        new("nokia", "N-Series"),
+        new("walkman", "Walkman"),
+        new("custom", "Custom")
     ];
     public static Brush Paint(string c)
     {
@@ -37,8 +48,7 @@ internal sealed record SkinPreferences(string Video = "modern", string Audio = "
         return (music ? PlayerSkin.Audio : PlayerSkin.Video).FirstOrDefault(s => s.Id == (music ? Audio : Video)) ?? PlayerSkin.Modern;
     }
 
-    public static string Location => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "CloudCoreSoft", "CC Player", "skins.json");
+    public static string Location => Path.Combine(PlayerData.Root, "skins.json");
 
     // Earlier versions overwrote AudioHome on every video card click.
     // Version 2 records an independent empty-player choice. Keep the other

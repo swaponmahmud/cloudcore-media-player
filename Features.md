@@ -1,0 +1,48 @@
+# CC Player 2.0.0 feature guide
+
+Use **Tools** in CC Modern or right-click in any player layout. Video-specific options appear after a file opens. Press **Ctrl+,** to reach Settings from a classic skin.
+
+## Video
+
+- Open a single local video. With **Play the next video in the same folder** enabled, Episode 2 follows Episode 1 before Episode 10. A queued next item, shuffle or repeat can take precedence.
+- Hover on the seek bar of a local video to request a preview. Thumbnails use a separate decoder and can take a moment. Network streams and playlist files skip thumbnail extraction.
+- **Video tools** includes always on top, picture in picture, zoom, color controls and rotation in 90-degree steps. Rotation restarts the decoder and tries to restore the playhead. Select **Restore full player** to leave picture in picture.
+- Choose **Set loop start A**, let playback advance, then choose **Set loop end B**. Clear the loop to continue normally. Looping and local bookmarks require a seekable source. Frame stepping pauses playback.
+- **Media properties** shows available audio and video stream details. A stream might omit bitrate or other metadata.
+
+## Music
+
+Add local music in **Music tools → Music library**. The index holds up to 10,000 tracks with absolute paths. Browse by artist, album or genre. Re-scan if a drive letter or folder changes. The new music layouts look for cover or folder artwork next to the song.
+
+Open **Equalizer & presets** to tune the bands and bass. **Allow volume up to 200%** raises the player limit. Start at a low level to avoid distortion. EQ, boost and song transitions are remembered on exit.
+
+With a local track playing, choose **Lyrics & spectrum**. A matching file such as `Song.lrc` next to `Song.mp3` loads automatically. Use **Open LRC** to choose another one. The spectrum reads a second, muted decode of the local song. **Mini player** offers compact playback controls. **Sleep timer** stops playback after the selected interval.
+
+**Song transitions** supports normal playback, gapless preloading and crossfades of 2, 4 or 6 seconds between consecutive local songs at normal speed. Playback can fall back to a regular transition. Buffering and decoder timing can leave small gaps.
+
+## Subtitles
+
+1. During playback, open **Subtitle tools → Styled subtitles** or use **Ctrl+T** with SRT or WebVTT. Select **Second subtitles** for an additional language. Replacing the primary file clears the second file. Use the subtitle menu to adjust timing.
+2. Choose **Subtitle style and language** for font, color, size, vertical position and encoding. Nirmala UI and UTF-8 work for Unicode Bengali. Reopen the text file after changing encoding. Embedded and other native formats use LibVLC's renderer. Preferred track languages depend on metadata. Restart the player if track selection has not changed.
+3. Export either styled track as a UTF-8 SRT including its current delay. Save generated tracks before opening another file.
+4. **Find subtitles online** uses your OpenSubtitles API key and sends the search query to that service. Provider download quotas may apply. Alternatively configure a trusted JSON index under **Preferences → AI and services**. It should return an array of objects with string fields `title` and `url`. The latter must point directly to UTF-8 SRT or VTT on the same host. Search results are limited to 100 and each response to 5 MiB.
+5. **Transcribe locally** requires paths to a trusted FFmpeg executable, a whisper.cpp CLI and a compatible multilingual model file. Select them under **AI and services**. This processes a local file on your computer. The tools and model are separate downloads. Performance depends on hardware and model size.
+6. **Translate to Bangla** uses a configured LibreTranslate-compatible endpoint supporting Bengali as a target. An example for a local service is `http://127.0.0.1:5000/translate`. Remote services require HTTPS. Confirm before sending the primary text to the server. Translated lines appear as a second track. API keys entered for these operations are kept out of the saved preferences.
+
+## Live TV
+
+See the [Live TV guide](TvGuide.md) for M3U, HLS, JSON, favourites, logos, XMLTV, reconnection and recording. No channel list is included. Recording opens a second stream, which may be restricted by the provider.
+
+## Settings and skins
+
+**Settings → Preferences → General** controls interface language, next video, local queue, history, volume memory, tray minimization and startup checks. Choose **বাংলা** for the main controls, menus and preferences. Some messages, skin labels and specialist dialogs remain in English. In **Shortcuts**, select an action and press the new key combination. **Restore default shortcuts** resets the mappings. Double-click the tray icon to restore a minimized player.
+
+**Settings → Skin editor** provides three color presets and four color controls. Save a theme, then choose **Custom** for audio, video or both and click **Save skins**. Theme files are small JSON documents with four RGB colors. Import and export apply to CC Player themes. The classic references are original built-in layouts. The editor does not load third-party executables or Winamp skin archives.
+
+**Recent files** holds up to 100 local items. Restoring the queue selects a local item without starting playback. Stream URLs are excluded from automatic queue and recent-file storage. Manually exported playlists can still contain full URLs. Turning off history clears recent items and resume points. Bookmarks and music indexes are separate.
+
+## Portable use
+
+Extract **CCPlayer-2.0.0-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
+
+For a portable update, close the app, extract a new portable ZIP into a fresh directory and copy your Profile directory over. About downloads the regular installer, which installs the desktop edition. GitHub startup alerts are optional and never launch setup automatically.

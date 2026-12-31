@@ -104,11 +104,24 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="MenuItem">
-            <Border x:Name="row" Padding="8,7,16,7" Background="Transparent" CornerRadius="4">
-              <DockPanel><TextBlock x:Name="mark" Width="20" Foreground="{StaticResource Accent}"/>
-                <ContentPresenter ContentSource="Header"/></DockPanel>
-            </Border>
+            <Grid>
+              <Border x:Name="row" Padding="8,7,12,7" Background="Transparent" CornerRadius="4">
+                <DockPanel><TextBlock x:Name="mark" Width="20" Foreground="{StaticResource Accent}"/>
+                  <TextBlock DockPanel.Dock="Right" x:Name="arrow" Margin="14,0,0,0" Foreground="{StaticResource Muted}"/>
+                  <ContentPresenter ContentSource="Header"/></DockPanel>
+              </Border>
+              <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right" Focusable="False"
+                     IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                <Border Background="#162134" BorderBrush="#344457" BorderThickness="1" CornerRadius="6" Padding="4">
+                  <ScrollViewer MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
+                                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
             <ControlTemplate.Triggers>
+              <Trigger Property="HasItems" Value="True"><Setter TargetName="arrow" Property="Text" Value="›"/></Trigger>
               <Trigger Property="IsChecked" Value="True"><Setter TargetName="mark" Property="Text" Value="✓"/></Trigger>
               <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="row" Property="Background" Value="#334359"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="row" Property="Opacity" Value=".6"/></Trigger>

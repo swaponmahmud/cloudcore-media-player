@@ -6,7 +6,7 @@ namespace CloudCoreMediaPlayer;
 // The libvlc 3 public C ABI. Times are milliseconds, track offsets are microseconds.
 public enum PlaybackState { Idle, Opening, Buffering, Playing, Paused, Stopped, Ended, Error }
 
-internal static class Native
+internal static partial class Native
 {
     const string Dll = "libvlc";
     private static readonly Lazy<nint> Library = new(() =>

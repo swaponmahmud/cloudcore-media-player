@@ -36,6 +36,8 @@
     <DockPanel Margin="24,18,24,13">
       <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Preferences" Padding="12,0" Click="OpenPreferences"/>
+        <Button Content="Skin editor" Padding="12,0" Click="OpenDesigner"/>
         <Button x:Name="SkinsTab" Click="ShowSkins" Content="Skins" Padding="19,0"/>
         <Button x:Name="FormatsTab" Click="ShowFormats" Content="File associations" Padding="19,0" Margin="6,0,0,0"/>
       </StackPanel>
@@ -45,9 +47,9 @@
         <Grid Margin="24,14,24,18">
           <StackPanel x:Name="SkinsPage">
             <TextBlock x:Name="VideoHeading" Text="Video player" FontSize="17" FontWeight="SemiBold"/>
-            <UniformGrid x:Name="Videos" Rows="1" Columns="4" Margin="-5,9,-5,16"/>
+            <UniformGrid x:Name="Videos" Columns="4" Margin="-5,9,-5,16"/>
             <TextBlock x:Name="MusicHeading" Text="Audio player" FontSize="17" FontWeight="SemiBold"/>
-            <UniformGrid x:Name="Music" Rows="1" Columns="4" Margin="-5,9,-5,0"/>
+            <UniformGrid x:Name="Music" Columns="4" Margin="-5,9,-5,0"/>
             <TextBlock x:Name="SkinHint" Margin="0,13,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
           </StackPanel>
           <StackPanel x:Name="FormatsPage" Visibility="Collapsed">

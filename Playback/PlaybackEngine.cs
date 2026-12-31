@@ -3,17 +3,19 @@ using static CloudCoreMediaPlayer.Native;
 
 namespace CloudCoreMediaPlayer;
 
-public sealed class PlaybackEngine : IDisposable
+public sealed partial class PlaybackEngine : IDisposable
 {
     private nint _instance, _player;
     private nint Player => _player != 0 ? _player : throw new ObjectDisposedException(nameof(PlaybackEngine));
 
     static PlaybackEngine() => Initialize();
-    public PlaybackEngine(nint window, bool silentTest = false)
+    public PlaybackEngine(nint window, bool silentTest = false, int rotation = 0, string[]? extraOptions = null)
     {
         if (window == 0) throw new ArgumentException("A video window is required.");
         string[] options = silentTest ? ["--no-video-title-show", "--aout=dummy", "--no-osd", "--no-plugins-cache"]
                                       : ["--no-video-title-show", "--no-osd", "--no-plugins-cache"];
+        options = VideoOptions(options, rotation);
+        if (extraOptions is { Length: > 0 }) options = [..options, ..extraOptions];
         nint[] args = Array.ConvertAll(options, Marshal.StringToCoTaskMemUTF8);
         var pin = GCHandle.Alloc(args, GCHandleType.Pinned);
         try { _instance = libvlc_new(args.Length, pin.AddrOfPinnedObject()); }
@@ -42,6 +44,7 @@ public sealed class PlaybackEngine : IDisposable
     public bool HasVideo => libvlc_media_player_has_vout(Player) != 0;
     public string Resolution => libvlc_video_get_size(Player, 0, out var w, out var h) == 0 ? $"{w} × {h}" : "";
 
+    internal string[] TrackOptions { get; set; } = [];
     public bool Play(MediaItem item, bool hardware = true, int bufferMs = 1000)
     {
         Stop();
@@ -51,6 +54,9 @@ public sealed class PlaybackEngine : IDisposable
         try
         {
             libvlc_media_add_option(media, hardware ? ":avcodec-hw=any" : ":avcodec-hw=none");
+            foreach (var option in TrackOptions)
+                if (option.StartsWith("--audio-language=") || option.StartsWith("--sub-language="))
+                    libvlc_media_add_option(media, ":" + option[2..]);
             // A same-stem film subtitle can otherwise outlive and stall a shorter music file.
             if (item.IsAudio) libvlc_media_add_option(media, ":no-sub-autodetect-file");
             if (item.IsMusicOnly) libvlc_media_add_option(media, ":no-video");
@@ -69,7 +75,7 @@ public sealed class PlaybackEngine : IDisposable
     public bool Rate(float rate) => libvlc_media_player_set_rate(Player, rate) == 0;
     public void Volume(int volume, bool mute)
     {
-        libvlc_audio_set_volume(Player, Math.Clamp(volume, 0, 100));
+        libvlc_audio_set_volume(Player, Math.Clamp(volume, 0, 200));
         libvlc_audio_set_mute(Player, mute ? 1 : 0);
     }
 

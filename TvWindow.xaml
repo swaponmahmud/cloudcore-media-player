@@ -1,0 +1,140 @@
+<Window x:Class="CloudCoreMediaPlayer.TvWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Live TV · CC Player" Style="{StaticResource BaseWindow}" Icon="Assets/Player.ico"
+    Width="860" Height="630" MinWidth="680" MinHeight="485"
+    MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
+    WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Resources>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0C1522"/>
+      <Setter Property="BorderBrush" Value="#415570"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Height" Value="34"/>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Compact" TargetType="Button" BasedOn="{StaticResource Secondary}">
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Padding" Value="11,0"/>
+      <Setter Property="Margin" Value="8,0,0,0"/>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Cell" Margin="0,1" Background="Transparent" CornerRadius="6" Padding="10,7">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cell" Property="Background" Value="#203047"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Cell" Property="Background" Value="#1D4654"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22,16,22,15">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel>
+      <TextBlock FontSize="22" FontWeight="SemiBold">Live TV</TextBlock>
+      <CheckBox x:Name="Reconnect" Margin="16,0,0,0" DockPanel.Dock="Right" Click="ReconnectClick" Content="Auto reconnect"/>
+      <CheckBox x:Name="Logos" DockPanel.Dock="Right" Content="Load logos" Click="LogosClick"
+                ToolTip="Only images hosted on the channel feed's own server are loaded."/>
+      <TextBlock x:Name="Counter" Margin="14,4,0,0" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+    </DockPanel>
+    <DockPanel Grid.Row="1" Margin="0,14,0,0">
+      <Button DockPanel.Dock="Right" x:Name="Browse" Content="Open file…" Style="{StaticResource Compact}" Click="OpenFile"/>
+      <Button DockPanel.Dock="Right" x:Name="LoadGuide" Content="Load guide" Style="{StaticResource Compact}" Click="ReadGuide"/>
+      <Button DockPanel.Dock="Right" x:Name="LoadList" Content="Load channels" Style="{StaticResource Action}"
+              Margin="8,0,0,0" Height="34" Padding="12,0" Click="ReadChannels"/>
+      <TextBox x:Name="Endpoint" MaxLength="8192" IsUndoEnabled="False" KeyDown="UrlKey"
+               AutomationProperties.Name="Channel list, Web TV API or TV guide address"/>
+    </DockPanel>
+    <TextBlock x:Name="Message" Grid.Row="2" FontSize="13" Foreground="{StaticResource Muted}"
+               TextWrapping="Wrap" Margin="0,7,0,13" AutomationProperties.LiveSetting="Polite"
+               Text="Enter a trusted M3U, M3U8, JSON or XMLTV URL. Addresses are kept for this session only."/>
+    <DockPanel Grid.Row="3" Margin="0,0,0,12">
+      <TextBlock Text="Find" Margin="0,0,8,0" VerticalAlignment="Center"/>
+      <CheckBox x:Name="OnlyStars" DockPanel.Dock="Right" Margin="16,0,0,0" Content="Favourites" Click="FilterChanged"/>
+      <ComboBox x:Name="Category" Width="176" DockPanel.Dock="Right" VerticalContentAlignment="Center"
+                AutomationProperties.Name="Category" Margin="12,0,0,0" SelectionChanged="FilterChanged"/>
+      <TextBox x:Name="Query" TextChanged="FilterChanged" MaxLength="120" AutomationProperties.Name="Search channels"/>
+    </DockPanel>
+    <Grid Grid.Row="4">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="11*"/><ColumnDefinition Width="10*"/></Grid.ColumnDefinitions>
+      <Border Padding="6" Background="#0B1421" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource Line}">
+        <Grid>
+          <TextBlock x:Name="EmptyMessage" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="12" VerticalAlignment="Center"
+                     HorizontalAlignment="Center" TextAlignment="Center"/>
+          <ListBox x:Name="Stations" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                   Background="Transparent" BorderThickness="0" AutomationProperties.Name="Channels"
+                   SelectionChanged="StationChanged" PreviewKeyDown="StationKey" MouseDoubleClick="PlayDouble">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <DockPanel>
+                  <Grid Width="46" Height="38" Margin="0,0,12,0">
+                    <Border CornerRadius="4" Background="#1D3348">
+                      <TextBlock Text="{Binding Number}" FontSize="13" Foreground="{StaticResource Accent}"
+                                 VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Border>
+                    <Image Loaded="LogoLoaded" Stretch="Uniform"/>
+                  </Grid>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Star}" VerticalAlignment="Center"
+                             FontSize="17" Foreground="#FFCF6F"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Channel.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Channel.Group}" FontSize="12" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Margin="12,0,0,0" Background="#162438" CornerRadius="8" Padding="15,12">
+        <DockPanel>
+          <TextBlock x:Name="SelectedName" DockPanel.Dock="Top" FontWeight="SemiBold" FontSize="19"
+                     TextTrimming="CharacterEllipsis" Text="TV guide"/>
+          <TextBlock x:Name="GuideHint" DockPanel.Dock="Top" Foreground="{StaticResource Muted}" FontSize="13"
+                     Margin="0,6,0,9" TextWrapping="Wrap"/>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <Button x:Name="Play" DockPanel.Dock="Right" Content="Play" Width="74" Height="36" Style="{StaticResource Action}" Click="PlayClick"/>
+            <Button x:Name="Star" Height="36" Margin="0,0,7,0" Style="{StaticResource Secondary}" Padding="6,0" Click="StarClick"/>
+          </DockPanel>
+          <ListBox x:Name="Schedule" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   AutomationProperties.Name="Programme guide">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel>
+                  <TextBlock Text="{Binding TimeSlot}" Foreground="{StaticResource Accent}" FontSize="12"/>
+                  <TextBlock Text="{Binding Title}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+    <DockPanel Grid.Row="5" Margin="0,15,0,0">
+      <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Close" IsCancel="True" Width="76"/>
+      <Button x:Name="Capture" DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Record" Click="RecordClick"/>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Playing" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Accent}"/>
+        <TextBlock FontSize="12" Foreground="{StaticResource Muted}" Text="Use ← or → in the player to switch channels. Record captures the current channel." TextWrapping="Wrap"/>
+      </StackPanel>
+    </DockPanel>
+  </Grid>
+</Window>

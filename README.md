@@ -1,20 +1,22 @@
 # Cloud Core Media Player
 
-**[Download Setup.exe for Windows x64](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v1.2.6-preview.1/Setup.exe)** · [Pre-release notes](https://github.com/swaponmahmud/cloudcore-media-player/releases/tag/cloud-core-media-player-v1.2.6-preview.1) · [SHA-256](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v1.2.6-preview.1/Setup.exe.sha256)
+**[Download Setup.exe for Windows x64](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.0-preview.1/Setup.exe)** · [Pre-release notes](https://github.com/swaponmahmud/cloudcore-media-player/releases/tag/cloud-core-media-player-v2.0.0-preview.1) · [SHA-256](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.0-preview.1/Setup.exe.sha256)
 
-**CC Player 1.2.6** is a Windows 10 x64 media player from [CloudCoreSoft](https://cloudcoresoft.com/). It uses .NET 10 WPF and ships with VideoLAN LibVLC 3.0.24. No separate VLC installation or codec pack is required.
+**CC Player 2.0.0** is a Windows 10 x64 media player from [CloudCoreSoft](https://cloudcoresoft.com/). It uses .NET 10 WPF and ships with VideoLAN LibVLC 3.0.24. No separate VLC installation or codec pack is required.
 
-Play local files, playlists and network streams in one window. Switch between video and audio layouts, load subtitles and resume a local file where you stopped.
+[Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.0-preview.1/CCPlayer-2.0.0-win-x64-portable.zip) · [New features and settings](Features.md) · [Live TV guide](TvGuide.md)
 
-**1.2.6 Preview 1.** The installer is unsigned. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
+Play local files, playlists and network streams in one window. Open **Tools** for video adjustments, bookmarks, a music library, lyrics, live TV and dual subtitles. Choose **Settings → Preferences** for Bengali controls, shortcut editing, session restore and optional update notifications.
+
+**2.0.0 Preview 1.** The installer is unsigned. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
 
 ![CC Player desktop window with playback controls](docs/player.png)
 
 ## Get updates from GitHub
 
-If you have 1.2.5 or earlier, run the 1.2.6 installer once to get the updater. For later updates, open **About CC Player** and select **Check for updates**. This preview includes pre-releases by default. Clear the checkbox before checking to see only stable releases for this session.
+If you have 1.2.5 or earlier, run the 2.0.0 installer once to get the updater. In 1.2.6 and later, open **About CC Player** and select **Check for updates**. This preview includes pre-releases by default. Clear the checkbox before checking to see only stable releases for this session.
 
-When a newer version appears, choose **Download update**. You can cancel while the player is checking or downloading. CC Player checks the size and SHA-256 digest published by GitHub and checks the product, publisher metadata and version in the installer. Save your playlist, then select **Install update**. The player closes once Setup starts. Follow the Windows prompts and open CC Player when setup finishes. The updater runs only on request and never installs silently.
+When a newer version appears, choose **Download update**. You can cancel while the player is checking or downloading. CC Player checks the size and SHA-256 digest published by GitHub and checks the product, publisher metadata and version in the installer. Save your playlist, then select **Install update**. The player closes once Setup starts. Follow the Windows prompts and open CC Player when setup finishes. Daily startup checks are optional. Downloads and installation require your action. Use a new ZIP for portable updates.
 
 ![The About window with the Check for updates button](docs/about.png)
 
@@ -22,7 +24,7 @@ When a newer version appears, choose **Download update**. You can cancel while t
 
 Save any playlists or other work you want to keep, close all CC Player windows and run **Setup.exe**. Review the file association checkbox before clicking **Install**. Approve the installation if Windows asks. Setup checks the x64 .NET Desktop and Core runtimes against the application's requirements. If a compatible pair is present, setup skips the runtime download. Otherwise it downloads Microsoft .NET Desktop Runtime 10.0.15 over HTTPS, verifies its SHA-512 checksum and installs it first. If this step fails, check the setup log, restore connectivity if necessary and retry **Setup.exe**.
 
-Setup installs the app under `%ProgramFiles%\CloudCoreSoft\Cloud Core Media Player` and creates a Start menu shortcut. To upgrade, close any older preview copies and run the 1.2.6 development installer under your usual account. Keep the existing skin preferences. If an older profile has a custom audio skin, opening the updated player without a file will show that audio skin until you choose otherwise.
+Setup installs the app under `%ProgramFiles%\CloudCoreSoft\Cloud Core Media Player` and creates a Start menu shortcut. To upgrade, close any older preview copies and run the 2.0.0 preview installer under your usual account. Keep the existing skin preferences. If an older profile has a custom audio skin, opening the updated player without a file will show that audio skin until you choose otherwise.
 
 ### Open files in the same window
 
@@ -61,6 +63,9 @@ For example, select **PowerMP3** for audio and **WMP 9 Classic** for video. Save
 | Video | WMP 9 Classic | Blue title bar, compact menu and playback controls below the picture |
 | Video | PowerDVD 11 | Dark frame with colored tabs, a wide video area and a centered play button |
 | Video | DivX Classic | Slim light frame, black screen and a separate time display |
+| Video | WMP 11, WMP 12, KMPlayer Classic, GOM Classic, RealPlayer | Distinct title bars, idle screens, seeking and playback controls |
+| Audio | JetAudio, AIMP, N-Series, Walkman | Wide desktop decks and portrait music players with local artwork |
+| Either | Custom | Editable accent, controls, background and glow colors with JSON import and export |
 | Audio | Winamp Classic | Three stacked panels for playback, a 10-band equalizer with preamp and a clickable playlist |
 | Audio | PowerMP3 | Portrait layout with a track card, star ratings, seek and volume sliders, **PL** and **EQ** keys |
 | Audio | LCG Jukebox | Compact phone layout with a track display, round transport buttons and bottom menu keys |
@@ -69,9 +74,13 @@ Click **PL** where available or press `Ctrl+L` to open the regular playlist. Rig
 
 PowerMP3 replaces the earlier Ultra MP3 design. The saved ID stays `ultra`, so existing selections carry over. PowerMP3 keeps star ratings in memory for the current session. Files in the audio-only formats keep the music layout even if an attached cover is reported as a video stream. Mixed Ogg containers still use video detection. Sample rate and bitrate appear when available. The animated spectrum bars are decorative.
 
-CloudCoreSoft created these six WPF layouts using classic media players as visual references. The names identify their design inspirations. The skins imply no vendor endorsement and add no disc or codec support. LibVLC handles playback in every skin.
+CloudCoreSoft created these WPF layouts using classic media players as visual references. The names identify their design inspirations. The skins imply no vendor endorsement and add no disc or codec support. LibVLC handles playback in every skin.
 
 CC Player stores both choices and the idle mode in `%LOCALAPPDATA%\CloudCoreSoft\CC Player\skins.json`. A missing or invalid preferences file restores CC Modern at startup. CC Player checks this profile once a second and when activated. If Settings is open, the player waits until the dialog closes before loading any external changes.
+
+## Portable package
+
+Extract the full portable ZIP in a writable folder and start **CloudCoreMediaPlayer.exe**. Keep the marker file and the bundled libraries together. This edition requires .NET 10 Desktop Runtime x64 on the PC and stores preferences next to the executable. See [portable use](Features.md#portable-use). To package a clean release build run `.\Packaging\Build-Portable.ps1 -PublishDir <build-folder>\app -OutputDir <build-folder>`.
 
 ## Run the development build
 
@@ -81,7 +90,7 @@ Select **Open files** or drop media on the player. Choose **Open stream** to ent
 
 Local UTF-8 M3U/M3U8 lists support relative paths, drive paths, stream URLs and EXTINF labels. Local HLS manifests are passed intact to LibVLC. Individual imports are limited to 10,000 items and playlists up to 8 MiB. Folder import includes the selected folder's media files only. Use a mapped drive for network files. Use trusted playlists, as they can contain remote sources. Saved playlists preserve full stream addresses, including credentials or access tokens. Keep them private.
 
-Local resume positions are stored in SQLite in `%LOCALAPPDATA%\CloudCoreSoft\CC Player\history.db`. Only local media of at least 20 seconds is resumed. Finishing a file or stopping in its last five seconds clears its saved position. Right-click the player and choose **Clear resume history** to remove saved positions. The current queue, volume and equalizer settings are session-only.
+Local resume positions are stored in SQLite in `%LOCALAPPDATA%\CloudCoreSoft\CC Player\history.db`. Only local media of at least 20 seconds is resumed. Finishing a file or stopping in its last five seconds clears its saved position. Right-click the player and choose **Clear resume history** to remove saved positions. The local queue, volume and equalizer are remembered by default. Change session and history preferences in Settings.
 
 ## Controls
 
@@ -113,7 +122,7 @@ Press `Esc` or toggle full screen again to return to the previous window size an
 
 Close the player, then use **Windows Settings → Apps → Apps & features → Cloud Core Media Player → Uninstall**. Use the same Windows account that installed the player. Uninstall restores each previous fallback only when that account's saved mapping is accessible and the current file class still points to CC Player. It preserves changes made to another app in the meantime. Select another player in **Default apps** if needed.
 
-Uninstall leaves the shared Microsoft runtime and personal media in place. To reset local settings and resume history, remove only the player's `skins.json` and `history.db` from `%LOCALAPPDATA%\CloudCoreSoft\CC Player` after closing the app.
+Uninstall leaves the shared Microsoft runtime and personal media in place. To reset local settings and resume history, close the player and back up its profile at `%LOCALAPPDATA%\CloudCoreSoft\CC Player` before renaming the profile directory. Portable mode uses the `Profile` subdirectory of the extracted ZIP.
 
 ## Build and verification
 
@@ -172,7 +181,7 @@ Use separate disposable snapshots for these checks.
 
 ### Empty window and upgrade checks
 
-1. In 1.2.2, save a custom audio skin followed by a video skin so the older profile starts on video. Close all windows, upgrade with the 1.2.6 installer and launch without a file. Confirm the custom audio skin appears and both saved skins remain selected.
+1. In 1.2.2, save a custom audio skin followed by a video skin so the older profile starts on video. Close all windows, upgrade with the 2.0.0 installer and launch without a file. Confirm the custom audio skin appears and both saved skins remain selected.
 2. On a fresh profile, select PowerMP3 followed by WMP 9 Classic. Verify **When empty** defaults to **Audio player**. Save and restart without a file. Repeat on another fresh profile in reverse order. Confirm both start with PowerMP3.
 3. Explicitly choose **When empty → Video player**, save and restart. Confirm the empty window uses the video skin. Play music, open a video and stop playback. Check the audio skin, video skin and saved empty layout in sequence.
 4. Preview a different empty layout and choose **Cancel**. Restart and check that the previous layout remains. Repeat the explicit choice and restart checks with **CC Modern** in one row and a distinct skin in the other.
@@ -181,14 +190,14 @@ Use separate disposable snapshots for these checks.
 
 Use a new three-part numeric version for every installer, including previews. Both Windows Installer and the updater compare the major, minor and patch numbers. A different tag suffix alone cannot upgrade an installed build. Update `Directory.Build.props` and `app.manifest` together and set `IncludePreviewUpdates` to `false` for stable builds.
 
-Publish to [GitHub Releases](https://github.com/swaponmahmud/cloudcore-media-player/releases) using tags such as `cloud-core-media-player-v1.2.6-preview.1` or `cloud-core-media-player-v1.2.7`. Attach the verified **Setup.exe** and its **Setup.exe.sha256** checksum. The updater checks up to 100 recent releases and requires the GitHub asset's own SHA-256 digest. It does not rely on the text in the release notes.
+Publish to [GitHub Releases](https://github.com/swaponmahmud/cloudcore-media-player/releases) using tags such as `cloud-core-media-player-v2.0.0-preview.1` or `cloud-core-media-player-v2.0.1`. Attach the verified **Setup.exe** and its **Setup.exe.sha256** checksum. The updater checks up to 100 recent releases and requires the GitHub asset's own SHA-256 digest. It does not rely on the text in the release notes.
 
 After a Release build, the following optional checks exercise the About dialog against a local bundle and download the newest public release for verification. Neither starts Setup. Replace the paths and expected version to match the release being tested.
 
 ```powershell
 $smoke = ".\Smoke\bin\Release\net10.0-windows\win-x64\Smoke.dll"
 dotnet $smoke --verify-update-file "C:\path\to\Setup.exe"
-dotnet $smoke --verify-update-feed 1.2.6
+dotnet $smoke --verify-update-feed 2.0.0
 ```
 
 Review the third-party notices and complete all Windows installation checks before a stable release.

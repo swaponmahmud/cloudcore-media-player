@@ -17,6 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Smoke" />
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
     <EmbeddedResource Include="Library\MediaFormats.txt" LogicalName="CloudCoreMediaPlayer.MediaFormats.txt" />
     <AssemblyMetadata Include="Website" Value="$(ProductWebsite)" />
     <AssemblyMetadata Include="IncludePreviewUpdates" Value="$(IncludePreviewUpdates)" />

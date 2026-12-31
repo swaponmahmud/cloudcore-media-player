@@ -80,7 +80,8 @@ public partial class MainWindow
     private float _preamp;
     private bool _eqEnabled = true;
     private readonly Dictionary<string, Size> _sizes = [];
-    private bool IsPhone => SkinId is "winamp" or "ultra" or "jukebox";
+    private bool IsModern => SkinId is "modern" or "custom";
+    private bool IsPhone => SkinId is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman";
     private static Visibility Vis(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
     private void RefreshSkin()
     {
@@ -88,7 +89,7 @@ public partial class MainWindow
         bool change = target != _skin;
         var old = _skin;
         _skin = target;
-        bool modern = SkinId == "modern";
+        bool modern = IsModern;
         bool video = !IsPhone && !modern;
         WelcomePanel.Visibility = Vis(modern);
         Welcome.Visibility = Vis(modern && Current == null);
@@ -108,13 +109,14 @@ public partial class MainWindow
             _movie = video ? new MovieControls(SkinId,SkinCommand) : null;
             MovieHeader.Child = _movie?.Header;
             MovieTransport.Child = _movie?.Transport;
-            if (IsPhone || old?.Id is "winamp" or "ultra" or "jukebox") SetList(false);
+            if (IsPhone || old?.Id is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman") SetList(false);
             Frame.BorderBrush = PlayerSkin.Paint(SkinId switch {
                 "classic"=>"#164CC0", "divx"=>"#555555", "dvd"=>"#6A6A6A", "modern"=>"#2C394B", _=>"#101015" });
             Frame.Background = PlayerSkin.Paint(SkinId switch { "classic"=>"#053EBB", "divx"=>"#FFFFFF", _=>"#000000" });
             ResizeForMode();
             LayoutSkin();
         }
+        ApplyTheme();
         UpdateDeck();
     }
 
@@ -124,6 +126,9 @@ public partial class MainWindow
         {
             "winamp" => new Size(500,632), "ultra" => new Size(360,640), "jukebox" => new Size(420,560),
             "classic" => new Size(520,590), "divx" => new Size(786,548), "dvd" => new Size(1066,714),
+            "wmp11" => new Size(960,702), "wmp12" => new Size(960,656), "real" => new Size(960,684),
+            "kmp" or "gom" => new Size(960,650), "jet" => new Size(670,300), "aimp" => new Size(610,340),
+            "nokia" or "walkman" => new Size(360,540),
             _ => new Size(1110,690)
         };
         var requested = _sizes.GetValueOrDefault(SkinId,preferred);
@@ -149,9 +154,11 @@ public partial class MainWindow
 
     private void SetSkinMinimum()
     {
-        var min = _fullscreen ? new Size() : SkinId switch
+        var min = _fullscreen || _pictureInPicture ? new Size() : SkinId switch
         {
             "winamp"=>new Size(300,379),"ultra"=>new Size(234,416),"jukebox"=>new Size(240,320),
+            "wmp11" or "wmp12" or "real" or "kmp" or "gom"=>new Size(690,400),
+            "jet" or "aimp"=>new Size(460,220),"nokia" or "walkman"=>new Size(260,390),
             "classic"=>new Size(350,322),"dvd"=>new Size(710,372),"divx"=>new Size(450,302),_=>new Size(760,460)
         };
         MinWidth=min.Width;
@@ -160,8 +167,9 @@ public partial class MainWindow
 
     private void LayoutSkin()
     {
-        Header.Visibility = Vis(!_fullscreen && SkinId=="modern");
-        Controls.Visibility = Vis(SkinId=="modern");
+        if (_pictureInPicture) { LayoutPictureInPicture(); return; }
+        Header.Visibility = Vis(!_fullscreen && IsModern);
+        Controls.Visibility = Vis(IsModern);
         MovieHeader.Visibility = Vis(!_fullscreen && _movie != null);
         MovieTransport.Visibility = Vis(_movie != null);
         Frame.BorderThickness=new Thickness(_fullscreen || IsPhone?0:1);
@@ -179,9 +187,11 @@ public partial class MainWindow
         {
             "winamp"=>Math.Clamp(w*.044,10,24), "ultra"=>18,"jukebox"=>Math.Clamp(w*.068,12,28),
             "classic"=>_movie!.Header.Height*.44, "dvd"=>_movie!.Header.Height*.48,
-            "divx"=>_movie!.Header.Height-3, _=>49
+            "jet" or "aimp" or "nokia" or "walkman"=>18,
+            "wmp11" or "real"=>_movie!.Header.Height*.5,
+            "divx" or "kmp" or "gom" or "wmp12"=>_movie!.Header.Height-3, _=>49
         };
-        double border = _fullscreen ? 0 : SkinId=="modern" ? 6 : 3;
+        double border = _fullscreen ? 0 : IsModern ? 6 : 3;
         if(original==null || Math.Abs(original.CaptionHeight-caption)<.5 && original.ResizeBorderThickness.Top==border)return;
         var chrome=(WindowChrome)original.Clone();
         chrome.CaptionHeight=caption;
@@ -208,12 +218,13 @@ public partial class MainWindow
         if (_movie == null && MusicArt.Child is not Canvas) return;
         var current=Current;
         var state=new DeckState {
+            FilePath=current is { IsLocal:true, IsAudio:true } ? current.Source : "",
             Title=current?.Title ?? "CC Player",
             Next=(_index>=0 && _index+1<_items.Count)?_items[_index+1].Title:"",
             Elapsed=current==null?"00:00":Elapsed.Text,Duration=current==null?"00:00":Duration.Text,
             Progress=current==null?0:Timeline.Value/Math.Max(1,Timeline.Maximum),
             Rate=_active?_info.Rate:"-- kHz",Bitrate=_active?_info.Bitrate:"-- Kbps",
-            Format=current?.Kind??"",Volume=Volume.Value/100,Muted=_mute,Active=_active,
+            Format=current?.Kind??"",Volume=Volume.Value/Volume.Maximum,Muted=_mute,Active=_active,
             Status=Status.Visibility==Visibility.Visible ? Status.Text:"",
             Playing=_active && _engine?.State==PlaybackState.Playing,Shuffle=_shuffle,Repeat=_repeat,
             Items=_deckItems??=_items.Select(i=>i.Title).ToArray(),Index=_index,Bands=_bands,Preamp=_preamp,EqEnabled=_eqEnabled
@@ -247,7 +258,7 @@ public partial class MainWindow
             case "folder": AddFolder(this,e);break;
             case "video": case "music": case "photo": ChooseCategory(key);break;
             case "mute": Mute(this,e);break;
-            case "volume": _mute=false;Volume.Value=100*Math.Clamp(value,0,1);SyncVolume();break;
+            case "volume": _mute=false;Volume.Value=Volume.Maximum*Math.Clamp(value,0,1);SyncVolume();break;
             case "seek":
                 if(_active && _engine?.Seekable==true)
                 {

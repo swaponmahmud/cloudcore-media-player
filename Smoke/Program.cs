@@ -46,12 +46,16 @@ internal static partial class Program
                 return 0;
             }
             LibraryTests.Run(dir);
+            TestTvTools(dir);
+            TestPreferences(dir);
+            TestSubtitles(dir);
             Console.WriteLine("PASS playlist and SQLite tests");
             Task.Run(() => TestUpdates(dir)).GetAwaiter().GetResult();
             MediaSamples.Create(dir);
             window.Show();
             WaitFor(() => screen.Handle != 0);
             using var player = new PlaybackEngine(screen.Handle, silentTest: true);
+            TestTvRecording(player, dir);
             Check(player.Version.StartsWith("3.0.24"), "LibVLC " + player.Version);
             MediaItem Sample(string extension) => MediaFiles.Expand([Path.Combine(dir, "sample." + extension)]).Single();
             Check(player.Play(Sample("avi"), false), "start AVI");
@@ -80,6 +84,7 @@ internal static partial class Program
             Check(rate == "48 kHz" && bitrate is "1536 Kbps" or "-- Kbps", $"WAV audio info ({rate}, {bitrate})");
             WaitFor(() => player.State == PlaybackState.Ended);
             Check(true, "end of media");
+            TestNativeAudio(player, Sample("wav"), screen.Handle);
             foreach (var path in args)
             {
                 var sample = MediaFiles.Expand([path]).Single();
@@ -113,15 +118,17 @@ internal static partial class Program
             WaitFor(() => loaded);
             Check(home.Welcome.IsVisible && home.Surface.Handle != 0, "player window and native video surface");
             TestSkins(home, dir);
+            TestToolsMenu(home);
             TestWheelInput(home);
             home.Import([Path.Combine(dir, "sample.wav"), Path.Combine(dir, "sample.avi")], true);
             WaitFor(() => home.Timeline.IsEnabled && home.Timeline.Value > 0);
             Check(home.AudioCard.IsVisible && home.Playlist.IsVisible && home.Queue.Items.Count == 2, "music view and queue");
+            TestAudioTools(home, dir);
             TestDeckPlayback(home);
             WaitFor(() => home.Queue.SelectedIndex == 1 && home.Surface.IsVisible);
             Check(home.SkinId == "classic" && MovieBarsVisible(home) && !home.MusicArt.IsVisible, "video skin selected automatically");
             var handle = home.Surface.Handle;
-            foreach (var id in new[] { "dvd", "divx", "classic" })
+            foreach (var id in new[] { "dvd", "divx", "kmp", "wmp11", "wmp12", "gom", "real", "classic" })
             {
                 home.PreviewSkins(new(id, "ultra"));
                 home.UpdateLayout();
@@ -140,6 +147,7 @@ internal static partial class Program
             WaitFor(() => home.Surface.IsVisible && home.Timeline.Value > 0);
             Check(home.SkinId == "classic" && home.Surface.Handle == handle && home.Queue.Items.Count == 4 &&
                 home.Queue.SelectedIndex == 3, "forwarded video uses the original video window and selected skin");
+            TestVideoTools(home, dir);
             TestVideoInput(home);
         }
         finally { home.Close(); }

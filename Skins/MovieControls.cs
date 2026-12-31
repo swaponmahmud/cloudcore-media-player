@@ -8,7 +8,7 @@ using System.Windows.Shell;
 
 namespace CloudCoreMediaPlayer;
 
-internal sealed class MovieControls
+internal sealed partial class MovieControls
 {
     readonly Action<string,double> _send;
     readonly string _id;
@@ -29,9 +29,17 @@ internal sealed class MovieControls
     internal MovieControls(string id, Action<string,double> send)
     {
         _id=id; _send=send;
-        if(id=="classic") Classic();
-        else if(id=="dvd") Dvd();
-        else Divx();
+        switch(id)
+        {
+            case "classic": Classic(); break;
+            case "dvd": Dvd(); break;
+            case "wmp11": Vista(); break;
+            case "wmp12": Aero(); break;
+            case "kmp": Carbon(); break;
+            case "gom": Ember(); break;
+            case "real": Silver(); break;
+            default: Divx(); break;
+        }
         Header = new Viewbox { Child=Top,Stretch=Stretch.Fill, ClipToBounds=true };
         Transport = new Viewbox { Child=Bottom,Stretch=Stretch.Fill,ClipToBounds=true };
         Update(new());
@@ -43,8 +51,8 @@ internal sealed class MovieControls
     }
     internal void Resize(double width)
     {
-        double scale = Math.Clamp(width/Width, _id switch { "dvd"=>.69, "classic"=>.72, _=>.92 },
-            _id switch { "dvd"=>1.3, "classic"=>1.2, _=>1.85 });
+        double scale = Math.Clamp(width/Width, _id switch { "dvd"=>.69, "divx"=>.92, _=>.72 },
+            _id switch { "dvd"=>1.3, "classic"=>1.2, "divx"=>1.85, _=>1.4 });
         Header.Height=Top.Height*scale;
         Transport.Height=Bottom.Height*scale;
     }
@@ -240,7 +248,10 @@ internal sealed class MovieControls
 
     internal Grid Thumbnail()
     {
-        var panel=new Grid {Width=Width,Height=_id switch {"classic"=>544,"divx"=>322,_=>870} };
+        var panel=new Grid {Width=Width,Height=_id switch
+        {
+            "classic"=>544, "divx"=>322, "dvd"=>870, _=>540 + Top.Height + Bottom.Height
+        }};
         panel.RowDefinitions.Add(new(){Height=GridLength.Auto});
         panel.RowDefinitions.Add(new());
         panel.RowDefinitions.Add(new(){Height=GridLength.Auto});

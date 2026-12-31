@@ -57,7 +57,7 @@ internal static partial class Program
                 Content = uri == url ? new ByteArrayContent(bytes) : new StringContent(json)
             }
         });
-        var about = new AboutWindow(new GitHubUpdates(http), new Version(1, 0, 0))
+        var about = new AboutWindow(new GitHubUpdates(http), new Version(1, 2, 6))
         {
             ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000,
             WindowStartupLocation = WindowStartupLocation.Manual

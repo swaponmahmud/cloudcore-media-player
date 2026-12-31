@@ -28,16 +28,30 @@ public partial class SettingsWindow : Window
         foreach (var s in PlayerSkin.Audio) AddCard(s, true);
         RefreshCards();
         Tab(defaults);
+        BanglaUi.Apply(this, MainWindow.InBangla);
         Activated += (_, _) => { if (FormatsPage.IsVisible) RegistrationStatus(); };
+    }
+
+    private void OpenPreferences(object sender, RoutedEventArgs e) => (Owner as MainWindow)?.EditPreferences(this);
+    private void OpenDesigner(object sender, RoutedEventArgs e)
+    {
+        if (Owner is MainWindow home && home.EditTheme(this))
+        {
+            Selection = Selection with { Video = "custom", Audio = "custom" };
+            _videoTouched = _audioTouched = true;
+            RefreshCards();
+            _preview(Selection);
+        }
     }
 
     private void AddCard(PlayerSkin skin, bool audio)
     {
         FrameworkElement art;
-        if (skin == PlayerSkin.Modern)
+        if (skin.Id is "modern" or "custom")
         {
             var modern = new Grid { Width = 880, Height = 534 };
-            modern.Children.Add(new Scenery());
+            if (skin.Id == "custom") modern.Background = PlayerSkin.Paint("#373055");
+            else modern.Children.Add(new Scenery());
             modern.Children.Add(new TextBlock { Text = "CC Player", FontWeight = FontWeights.SemiBold,
                 Foreground = Brushes.White, FontSize = 74, Margin = new Thickness(59,0,0,0), VerticalAlignment = VerticalAlignment.Center });
             art = modern;
@@ -64,7 +78,7 @@ public partial class SettingsWindow : Window
         stack.Children.Add(new Border { Background = Brushes.Black, Child = panel, CornerRadius = new CornerRadius(3) });
         Grid.SetRow(label, 1);
         stack.Children.Add(label);
-        var button = new Button { Height = audio ? 187 : 154, Margin = new Thickness(5,0,5,0), Padding = new Thickness(3),
+        var button = new Button { Height = audio ? 187 : 154, Margin = new Thickness(5,0,5,9), Padding = new Thickness(3),
             Content = stack, BorderThickness = new Thickness(2), Tag = skin.Id, ToolTip = skin.Name };
         button.SizeChanged += (_, _) => stack.Width = Math.Max(5, button.ActualWidth - 10);
         stack.Height = audio ? 177 : 144;
@@ -171,7 +185,7 @@ public partial class SettingsWindow : Window
         else RefreshCards();
         bool associationsOnly = formats && Selection == _initial;
         SaveButton.Visibility = associationsOnly ? Visibility.Collapsed : Visibility.Visible;
-        Dismiss.Content = associationsOnly ? "Close" : "Cancel";
+        Dismiss.Content = MainWindow.T(associationsOnly ? "Close" : "Cancel");
     }
     private void ShowSkins(object sender, RoutedEventArgs e) => Tab(false);
     private void ShowFormats(object sender, RoutedEventArgs e) => Tab(true);

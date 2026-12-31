@@ -74,6 +74,10 @@ public partial class MainWindow
 
     private void Shortcut(object sender, KeyEventArgs e)
     {
+        if (!Queue.IsKeyboardFocusWithin && Keyboard.Modifiers == ModifierKeys.None && TvKey(e.Key))
+        { e.Handled = true; return; }
+        if (HandleShortcut(e)) return;
+        if (IsReassigned(e)) return;
         if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             switch (e.Key)
@@ -126,8 +130,9 @@ public partial class MainWindow
     private void OnMovement(object sender, MouseEventArgs e) => Reveal();
     private void Reveal()
     {
+        if (_pictureInPicture) return;
         _lastMove = Environment.TickCount64;
-        if (SkinId == "modern") Controls.Visibility = Visibility.Visible;
+        if (IsModern) Controls.Visibility = Visibility.Visible;
         if (_movie != null) MovieTransport.Visibility = Visibility.Visible;
     }
     private void Minimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -140,6 +145,7 @@ public partial class MainWindow
     private WindowState _beforeMinimize = WindowState.Normal;
     private void WindowChanged(object sender, EventArgs e)
     {
+        TrayStateChanged();
         if (WindowState != WindowState.Minimized) _beforeMinimize = WindowState;
         var max = WindowState == WindowState.Maximized;
         MaxButton.Content = max ? "\uE923" : "\uE922";
@@ -154,7 +160,7 @@ public partial class MainWindow
 
     private static void Add(ContextMenu menu, string title, Action action, bool selected = false)
     {
-        var item = new MenuItem { Header = title, IsChecked = selected };
+        var item = new MenuItem { Header = T(title), IsChecked = selected };
         item.Click += (_, _) => action();
         menu.Items.Add(item);
     }
@@ -171,6 +177,7 @@ public partial class MainWindow
         Add(menu, "Open files…", () => ChooseFiles(true));
         Add(menu, "Open stream…", () => OpenStream(this, e));
         Add(menu, "Add folder…", () => AddFolder(this, e));
+        Add(menu, "Recent files…", ShowRecent);
         menu.PlacementTarget = (Button)sender;
         menu.Placement = PlacementMode.Bottom;
         menu.IsOpen = true;
@@ -192,12 +199,13 @@ public partial class MainWindow
     private void TrackMenu(object sender, bool audio)
     {
         var menu = new ContextMenu();
-        if (audio) Add(menu, "Equalizer…", ShowEqualizer);
+        if (audio) AddAudioTools(menu);
+        else AddSubtitleTools(menu);
         if (_active && _engine != null)
         {
             var tracks = _engine.Tracks(audio);
             foreach (var track in tracks)
-                Add(menu, track.Name, () => { if (!_engine.SelectTrack(audio, track.Id)) Notice("Could not switch tracks."); }, track.Selected);
+                Add(menu, track.Name, () => { if (!_engine.SelectTrack(audio, track.Id)) Notice("Could not switch tracks."); else if (!audio) ResetSubtitles(); }, track.Selected);
             Line(menu);
             Add(menu, audio ? "Add audio file…" : "Load subtitle file…", () => ChooseTrack(audio));
             var delay = audio ? _audioDelay : _subDelay;
@@ -205,11 +213,11 @@ public partial class MainWindow
             Add(menu, $"Later by 100 ms", () => AdjustDelay(audio, delay + 100));
             Add(menu, $"Reset offset ({delay} ms)", () => AdjustDelay(audio, 0));
         }
-        else if (!audio) { Notice("Open a video to add subtitles."); return; }
         Popup(sender, menu);
     }
     private void AdjustDelay(bool audio, int ms)
     {
+        if (!audio && HasStyledCaptions) { _subDelay = ms; SubtitleTick(); Notice($"Subtitle offset {ms} ms"); return; }
         if (_engine?.Delay(audio, ms) != true) { Notice("Timing adjustment unavailable."); return; }
         if (audio) _audioDelay = ms; else _subDelay = ms;
         Notice($"{(audio ? "Audio" : "Subtitle")} offset {ms} ms");
@@ -223,6 +231,8 @@ public partial class MainWindow
     }
     private void AttachTrack(string path, bool audio)
     {
+        if (!audio && _active && Path.GetExtension(path).ToLowerInvariant() is ".srt" or ".vtt")
+        { LoadStyledFile(path, false); return; }
         if (!_active || _engine?.AddTrack(path, audio) != true) Notice("Could not add this track.");
         else Notice(audio ? "Audio track added." : "Subtitle file added.");
     }
@@ -251,6 +261,7 @@ public partial class MainWindow
         Add(menu, "Open stream…", () => OpenStream(sender, e));
         Add(menu, "Add folder…", () => AddFolder(sender, e));
         Add(menu, "Playlist", () => ToggleList(sender, e), Playlist.IsVisible);
+        AddFeatureMenus(menu);
         Line(menu);
         Add(menu, "Hardware decoding", () => { _hardware = !_hardware; Notice("Decoder change applies to the next playback."); }, _hardware);
         Add(menu, $"Stream buffer    {_buffer} ms", () =>

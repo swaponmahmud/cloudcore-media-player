@@ -6,7 +6,7 @@ namespace CloudCoreMediaPlayer;
 
 // Artwork occupies only the idle picture area. The window, menus and transport
 // are separate, usable controls and stay in place when LibVLC takes the stage.
-public sealed class CinemaFace : FrameworkElement
+public sealed partial class CinemaFace : FrameworkElement
 {
     private static readonly Dictionary<string, DrawingGroup> Artwork = [];
     private string _id = "";
@@ -18,6 +18,11 @@ public sealed class CinemaFace : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         if (ActualWidth < 1 || ActualHeight < 1 || _id.Length == 0) return;
+        if (_id is "wmp11" or "wmp12" or "kmp" or "gom" or "real")
+        {
+            DrawLegacy(dc);
+            return;
+        }
         if (!Artwork.TryGetValue(_id, out var group))
         {
             group = new DrawingGroup();

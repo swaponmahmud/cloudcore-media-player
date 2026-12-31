@@ -62,6 +62,7 @@ public partial class MainWindow
 
     private void ToggleFull()
     {
+        if (_pictureInPicture) ExitPictureInPicture();
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == 0) return;
         if (_fullscreen) RestorePlayer(hwnd);

@@ -32,17 +32,21 @@ public partial class AboutWindow : Window
         VersionLabel.Text = $"Version {_installed.ToString(3)}";
         IncludePreviews.IsChecked = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Any(a => a.Key == "IncludePreviewUpdates" && a.Value == "true");
+        var preferences = installed == null && !App.IsVerification ? PlayerData.Load() : null;
+        if (preferences != null) IncludePreviews.IsChecked = preferences.PreviewUpdates;
         ResetUpdate();
         var website = assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "Website").Value!;
         WebsiteLink.NavigateUri = new Uri(website, UriKind.Absolute);
         WebsiteLabel.Text = website;
+        BanglaUi.Apply(this,MainWindow.InBangla);
 
+        string Shortcut(string action, string fallback) => preferences?.Keys.GetValueOrDefault(action) ?? fallback;
         Shortcuts.ItemsSource = new KeyValuePair<string, string>[]
         {
-            new("Space", "Play / pause"), new("Ctrl+O", "Open files"),
-            new("←  →", "Seek"),          new("Ctrl+U", "Open stream"),
-            new("↑  ↓", "Volume"),        new("Ctrl+L", "Playlist"),
-            new("F", "Full screen"),      new("Ctrl+T", "Subtitles")
+            new(Shortcut("Play / pause","Space"), MainWindow.T("Play / pause")), new(Shortcut("Open files","Ctrl+O"), MainWindow.T("Open files")),
+            new(Shortcut("Seek back","←")+"  "+Shortcut("Seek forward","→"), "Seek"), new(Shortcut("Open stream","Ctrl+U"), MainWindow.T("Open stream")),
+            new(Shortcut("Volume up","↑")+"  "+Shortcut("Volume down","↓"), "Volume"), new(Shortcut("Playlist","Ctrl+L"), MainWindow.T("Playlist")),
+            new(Shortcut("Full screen","F"), MainWindow.T("Full screen")), new(Shortcut("Subtitles","Ctrl+T"), MainWindow.T("Subtitles"))
         };
     }
 
@@ -53,7 +57,7 @@ public partial class AboutWindow : Window
         _installer?.Dispose();
         _installer = null;
         _available = null;
-        UpdateButton.Content = "Check for updates";
+        UpdateButton.Content = MainWindow.T("Check for updates");
         UpdateStatus.Text = "Check GitHub for a newer version of CC Player.";
         ReleaseLink.NavigateUri = new Uri(GitHubUpdates.Releases);
     }
@@ -85,7 +89,7 @@ public partial class AboutWindow : Window
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(operation.Token, cancel.Token);
         _operation = cancel;
         IncludePreviews.IsEnabled = false;
-        UpdateButton.Content = "Cancel";
+        UpdateButton.Content = MainWindow.T("Cancel");
         UpdateProgress.Value = 0;
         UpdateProgress.IsIndeterminate = release == null;
         UpdateProgress.Visibility = Visibility.Visible;
@@ -153,7 +157,7 @@ public partial class AboutWindow : Window
             {
                 UpdateProgress.Visibility = Visibility.Collapsed;
                 IncludePreviews.IsEnabled = true;
-                UpdateButton.Content = _installer != null ? "Install update" : _available != null ? "Download update" : "Check for updates";
+                UpdateButton.Content = MainWindow.T(_installer != null ? "Install update" : _available != null ? "Download update" : "Check for updates");
             }
         }
     }

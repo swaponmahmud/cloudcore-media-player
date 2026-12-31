@@ -44,6 +44,18 @@ public partial class MainWindow
         var panel = new StackPanel { Margin = new Thickness(24, 18, 24, 18) };
         var dialog = Dialog("Audio equalizer", panel);
         var sliders = new List<Slider>();
+        var toolbar = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
+        var enabled = new CheckBox { Content = "Equalizer", Foreground = (Brush)FindResource("Ink"),
+            IsChecked = _eqEnabled, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0,0,24,0) };
+        enabled.Click += (_, _) => { _eqEnabled = enabled.IsChecked == true; ApplyEqualizer(); };
+        toolbar.Children.Add(enabled);
+        var presets = new ComboBox { ItemsSource = AudioProfile.Presets.Keys.Append("Custom").ToArray(), Height = 31,
+            VerticalContentAlignment = VerticalAlignment.Center, SelectedItem =
+                AudioProfile.Presets.FirstOrDefault(p => p.Value.SequenceEqual(_bands)).Key ?? "Custom" };
+        System.Windows.Automation.AutomationProperties.SetName(presets, "Equalizer preset");
+        toolbar.Children.Add(presets);
+        panel.Children.Add(toolbar);
+        bool loading = false;
         string[] labels = ["60 Hz", "170 Hz", "310 Hz", "600 Hz", "1 kHz", "3 kHz", "6 kHz", "12 kHz", "14 kHz", "16 kHz"];
         int band = 0;
         foreach (string label in labels)
@@ -60,6 +72,9 @@ public partial class MainWindow
             {
                 _bands[i] = (float)slider.Value;
                 number.Text = $"{_bands[i]:+0;-0;0} dB";
+                if (loading) return;
+                presets.SelectedItem = "Custom";
+                enabled.IsChecked = true;
                 _eqEnabled = true;
                 ApplyEqualizer();
             };
@@ -67,11 +82,24 @@ public partial class MainWindow
             sliders.Add(slider);
             panel.Children.Add(row);
         }
+        void ChoosePreset(string name)
+        {
+            if (!AudioProfile.Presets.TryGetValue(name, out var values)) return;
+            loading = true;
+            presets.SelectedItem = name;
+            for (int i = 0; i < sliders.Count; i++) sliders[i].Value = values[i];
+            loading = false;
+            enabled.IsChecked = true;
+            _eqEnabled = true;
+            _preamp = 0;
+            ApplyEqualizer();
+        }
+        presets.SelectionChanged += (_, _) => { if (!loading && presets.SelectedItem is string name) ChoosePreset(name); };
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,18,0,0) };
         var bass = new Button { Content = "Bass boost", Style = (Style)FindResource("Secondary") };
-        bass.Click += (_, _) => { for (int i = 0; i < sliders.Count; i++) sliders[i].Value = i < 3 ? 6 - i * 2 : 0; };
+        bass.Click += (_, _) => ChoosePreset("Bass boost");
         var reset = new Button { Content = "Reset", Margin = new Thickness(10,0,10,0) };
-        reset.Click += (_, _) => { sliders.ForEach(x => x.Value = 0); SkinCommand("eqreset"); };
+        reset.Click += (_, _) => ChoosePreset("Flat");
         var done = new Button { Content = "Done", IsCancel = true, Style = (Style)FindResource("Action") };
         actions.Children.Add(bass);
         actions.Children.Add(reset);

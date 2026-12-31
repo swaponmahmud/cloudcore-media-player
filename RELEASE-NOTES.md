@@ -1,3 +1,27 @@
+# Cloud Core Media Player 2.0.0 Preview 1
+
+**Windows x64 · Pre-release · Publisher: CloudCoreSoft**
+
+[Download Setup.exe](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.0-preview.1/Setup.exe) · [Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.0-preview.1/CCPlayer-2.0.0-win-x64-portable.zip) · [Setup checksum](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.0-preview.1/Setup.exe.sha256)
+
+## Install or upgrade
+
+In 1.2.6, open **About**, enable **Include pre-releases** and click **Check for updates**. Choose **Download update** and then **Install update**. For a new installation or an older player, close CC Player and run **Setup.exe**. Review the association option and follow the prompts. Setup checks the x64 .NET 10 Desktop Runtime and can download and verify the Microsoft installer when needed. Existing protected Windows default choices can still require your confirmation.
+
+For portable use, extract the entire ZIP to a writable folder and run **CloudCoreMediaPlayer.exe**. This build needs the .NET 10 Desktop Runtime x64 already installed. Close any other CC Player first. Replace the portable files with future ZIPs and keep your Profile folder.
+
+## Changes in 2.0.0
+
+- Video adds natural next-file order, seek thumbnails, picture in picture, zoom, rotation, picture controls, A–B loops, frame stepping, bookmarks, always on top and media properties.
+- Music adds a local library, equalizer presets, bass and volume boost, synchronized LRC lyrics, spectrum, preloading, crossfade, sleep timer and mini player.
+- Live TV includes M3U and JSON channel lists, guide data from XMLTV, favourites, reconnect and recording. Bring your own authorized feeds.
+- Load two timed subtitle tracks, set font and language, search online, transcribe locally and translate to Bengali. Optional services require configuration.
+- Choose five more video and four more audio layouts or edit and share a custom color theme. Preferences include Bengali controls, shortcuts, tray mode, local history, queue restore and optional daily update alerts.
+
+## Preview limits
+
+Setup is unsigned. Windows 11, clean installations with and without the runtime and installed-version upgrades still need manual testing. Service availability and gapless timing vary. Local transcription requires external FFmpeg, whisper.cpp and a multilingual model. Translation needs a Bengali-capable LibreTranslate endpoint. Search needs an OpenSubtitles API key or a configured subtitle index. Some dialogs and skin labels remain in English. See the [feature guide](https://github.com/swaponmahmud/cloudcore-media-player/blob/cloud-core-media-player-v2.0.0-preview.1/Features.md) for steps and limitations.
+
 # Cloud Core Media Player 1.2.6 Preview 1
 
 **Windows x64** · Publisher: CloudCoreSoft

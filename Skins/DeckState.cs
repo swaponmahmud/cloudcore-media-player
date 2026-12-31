@@ -5,6 +5,7 @@ namespace CloudCoreMediaPlayer;
 internal sealed record DeckState
 {
     public string Title { get; init; } = "CC Player";
+    public string FilePath { get; init; } = "";
     public string Next { get; init; } = "";
     public string Elapsed { get; init; } = "00:00";
     public string Duration { get; init; } = "00:00";
@@ -30,6 +31,7 @@ internal sealed record DeckState
         "winamp" => new WinampDeck(send),
         "ultra" => new PowerDeck(send),
         "jukebox" => new JukeboxDeck(send),
+        "jet" or "aimp" or "nokia" or "walkman" => new FreshDeck(id, send),
         _ => throw new ArgumentException("Unknown audio skin", nameof(id))
     };
     internal void Draw(Canvas control)
@@ -39,6 +41,7 @@ internal sealed record DeckState
             case WinampDeck w: w.Update(this); break;
             case PowerDeck p: p.Update(this); break;
             case JukeboxDeck j: j.Update(this); break;
+            case FreshDeck f: f.Update(this); break;
         }
     }
 }
