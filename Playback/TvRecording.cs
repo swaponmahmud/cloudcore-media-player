@@ -12,24 +12,28 @@ public sealed partial class PlaybackEngine
     {
         [FieldOffset(0)] internal uint InputBytes;
         [FieldOffset(8)] internal uint DemuxBytes;
+        [FieldOffset(32)] internal uint Displayed;
+        [FieldOffset(36)] internal uint Lost;
     }
 
     [DllImport("libvlc", CallingConvention = CallingConvention.Cdecl, EntryPoint = "libvlc_media_get_stats")]
     private static extern int ReadTvStats(nint media, out TvStats stats);
 
-    internal uint? TvInputBytes()
+    internal uint? TvInputBytes() => TvQuality()?.Bytes;
+
+    internal (uint Bytes, uint Displayed, uint Lost)? TvQuality()
     {
         nint media = libvlc_media_player_get_media(Player);
         if (media == 0) return null;
         try
         {
             if (ReadTvStats(media, out var stats) == 0) return null;
-            return stats.InputBytes == 0 ? stats.DemuxBytes : stats.InputBytes;
+            return (stats.InputBytes == 0 ? stats.DemuxBytes : stats.InputBytes, stats.Displayed, stats.Lost);
         }
         finally { libvlc_media_release(media); }
     }
 
-    internal TvCapture RecordTv(MediaItem source, string folder) => new(_instance, source, folder);
+    internal TvCapture RecordTv(MediaItem source, string folder) => new(_instance, TvNetwork.Resolve(source), folder);
 
     // Record with a second input so starting and stopping a capture never restarts the picture.
     internal sealed class TvCapture : IDisposable

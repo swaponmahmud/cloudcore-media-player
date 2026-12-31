@@ -143,6 +143,10 @@ internal static partial class Program
             Release("unrelated-v2.0.0")) is null, "ignore current, older, draft and unrelated releases");
         var update = await Find(false, Release(preview), Release(stable));
         Check(update?.Tag == stable && !update.IsPreview, "stable channel skips previews");
+        Check((await updates.CheckAsync(new Version(1,2,10),true,CancellationToken.None,previous:true))?.Tag==stable,
+            "rollback skips current version including previews");
+        Check(await updates.CheckAsync(installed,true,CancellationToken.None,previous:true)==null,
+            "rollback never offers a newer installer");
         Check((await Find(true, Release(stable), Release(preview)))?.Tag == preview,
             "compare preview versions numerically");
         Check((await Find(true, Release(preview), Release("v1.2.10")))?.Tag == "v1.2.10",

@@ -8,6 +8,20 @@ internal static class BanglaUi
 {
     private static readonly Dictionary<string,string> Labels = new()
     {
+        ["Media studio"]="মিডিয়া স্টুডিও", ["Network & devices"]="নেটওয়ার্ক ও ডিভাইস",
+        ["Appearance"]="সাজসজ্জা", ["System & privacy"]="সিস্টেম ও গোপনীয়তা",
+        ["Continue watching"]="আবার দেখা শুরু করুন", ["Screenshot gallery"]="স্ক্রিনশট গ্যালারি",
+        ["Private mode"]="প্রাইভেট মোড", ["Protected library"]="সুরক্ষিত লাইব্রেরি", ["Low memory mode"]="কম মেমোরি ব্যবহার",
+        ["Download updates in background"]="ব্যাকগ্রাউন্ডে আপডেট ডাউনলোড করুন", ["Recover interrupted playback"]="বন্ধ হয়ে যাওয়া প্লেব্যাক ফেরান",
+        ["Roll back to previous version"]="আগের সংস্করণে ফিরুন", ["Skip intro & outro"]="শুরু ও শেষের অংশ বাদ দিন",
+        ["Trim or convert video"]="ভিডিও কাটুন বা ফরম্যাট বদলান", ["Trim or convert audio"]="অডিও কাটুন বা ফরম্যাট বদলান",
+        ["Extract MP3"]="MP3 তৈরি করুন", ["Recover damaged video"]="ক্ষতিগ্রস্ত ভিডিও উদ্ধার করুন",
+        ["Edit MP3 tags"]="MP3 ট্যাগ সম্পাদনা", ["Find duplicate songs"]="একই গানের কপি খুঁজুন", ["Find album art"]="অ্যালবাম কভার খুঁজুন",
+        ["Live sound effects"]="সাউন্ড ইফেক্ট", ["Automatic volume normalization"]="স্বয়ংক্রিয় ভলিউম নিয়ন্ত্রণ",
+        ["Favorite this song"]="পছন্দের গান", ["Audio visualizer"]="অডিও ভিজুয়ালাইজার",
+        ["Choose wallpaper"]="ওয়ালপেপার বাছুন", ["Transparent window"]="স্বচ্ছ উইন্ডো", ["Skin store"]="স্কিন স্টোর",
+        ["Scheduled recordings"]="নির্ধারিত সময়ে রেকর্ডিং", ["Backup stream"]="বিকল্প স্ট্রিম",
+        ["Live TV quality monitor"]="লাইভ টিভির মান দেখুন", ["Pause and rewind live TV"]="লাইভ টিভি থামান ও পেছনে নিন",
         ["Styled subtitles"]="সাবটাইটেল খুলুন", ["Second subtitles"]="দ্বিতীয় সাবটাইটেল",
         ["Find subtitles online"]="অনলাইনে সাবটাইটেল খুঁজুন", ["Transcribe locally"]="কম্পিউটারে সাবটাইটেল তৈরি করুন",
         ["Translate to Bangla"]="বাংলায় অনুবাদ করুন", ["Export subtitles as SRT"]="SRT হিসেবে সেভ করুন",

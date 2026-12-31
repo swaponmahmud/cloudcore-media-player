@@ -12,8 +12,8 @@ public sealed partial class PlaybackEngine : IDisposable
     public PlaybackEngine(nint window, bool silentTest = false, int rotation = 0, string[]? extraOptions = null)
     {
         if (window == 0) throw new ArgumentException("A video window is required.");
-        string[] options = silentTest ? ["--no-video-title-show", "--aout=dummy", "--no-osd", "--no-plugins-cache"]
-                                      : ["--no-video-title-show", "--no-osd", "--no-plugins-cache"];
+        string[] options = silentTest ? ["--quiet", "--no-video-title-show", "--aout=dummy", "--no-osd", "--no-plugins-cache"]
+                                      : ["--quiet", "--no-video-title-show", "--no-osd", "--no-plugins-cache"];
         options = VideoOptions(options, rotation);
         if (extraOptions is { Length: > 0 }) options = [..options, ..extraOptions];
         nint[] args = Array.ConvertAll(options, Marshal.StringToCoTaskMemUTF8);
@@ -44,16 +44,18 @@ public sealed partial class PlaybackEngine : IDisposable
     public bool HasVideo => libvlc_media_player_has_vout(Player) != 0;
     public string Resolution => libvlc_video_get_size(Player, 0, out var w, out var h) == 0 ? $"{w} × {h}" : "";
 
+    internal string Decoder { get; set; } = "any";
     internal string[] TrackOptions { get; set; } = [];
     public bool Play(MediaItem item, bool hardware = true, int bufferMs = 1000)
     {
+        item = TvNetwork.Resolve(item);
         Stop();
         nint media = item.IsLocal ? libvlc_media_new_path(_instance, item.Source)
                                  : libvlc_media_new_location(_instance, item.Source);
         if (media == 0) return false;
         try
         {
-            libvlc_media_add_option(media, hardware ? ":avcodec-hw=any" : ":avcodec-hw=none");
+            libvlc_media_add_option(media, ":avcodec-hw=" + (hardware ? PlayerData.ValidDecoder(Decoder) : "none"));
             foreach (var option in TrackOptions)
                 if (option.StartsWith("--audio-language=") || option.StartsWith("--sub-language="))
                     libvlc_media_add_option(media, ":" + option[2..]);

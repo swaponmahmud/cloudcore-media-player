@@ -1,3 +1,30 @@
+# Cloud Core Media Player 3.0.0 Preview 1
+
+**Windows x64 · Pre-release · Publisher: CloudCoreSoft**
+
+[Download Setup.exe](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.0-preview.1/Setup.exe) · [Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.0-preview.1/CCPlayer-3.0.0-win-x64-portable.zip) · [Setup checksum](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.0-preview.1/Setup.exe.sha256)
+
+## What's new in 3.0.0
+
+- **Video** — Continue watching with thumbnails, per-folder intro and outro skips, gallery, 360° viewpoint controls and Ctrl+Shift+H to pause and minimize.
+- **Music** — Live sound effects and normalization, smarter mixes, cover art search, duplicate detection and ID3 tag editing on a new copy.
+- **[Media studio](https://github.com/swaponmahmud/cloudcore-media-player/blob/cloud-core-media-player-v3.0.0-preview.1/Studio.md)** — Trim and convert audio or video, extract MP3, attempt damaged video recovery and preview effects. Optional AI tools support 2× upscaling, noise reduction, voice enhancement, subtitle alignment, transcript summaries and song identification.
+- **[TV and devices](https://github.com/swaponmahmud/cloudcore-media-player/blob/cloud-core-media-player-v3.0.0-preview.1/Network.md)** — Xtream live TV, 4/9/16 tiles, replay buffer, session recording schedules, backup streams, quality statistics, network file access, phone remote, single-file UPnP sharing and Chromecast.
+- **[Appearance](https://github.com/swaponmahmud/cloudcore-media-player/blob/cloud-core-media-player-v3.0.0-preview.1/Look.md)** — Modern Glass, light and dark themes, wallpaper, transparency, music visualizer, GitHub palettes, classic Winamp .wsz imports and on-screen volume and seek controls.
+- **[System and privacy](https://github.com/swaponmahmud/cloudcore-media-player/blob/cloud-core-media-player-v3.0.0-preview.1/Features.md)** — GPU decoder preferences, reduced memory mode, crash recovery, optional Explorer thumbnail mappings, private playback, a PIN-protected media index, background update downloads and guided rollback.
+
+## Install or update
+
+Back up your profile and close CC Player before running **Setup.exe**. From 1.2.6 and newer, open **About → Include pre-releases → Check for updates → Download update → Install update**. If the earlier updater times out, use the direct setup link above. Setup can download and verify Microsoft .NET 10 Desktop Runtime x64. The portable ZIP requires an existing runtime and a writable folder.
+
+## Preview limits
+
+- This build is unsigned. Testing on Windows 11, clean PCs with and without the runtime, and a full installed upgrade remains pending.
+- Studio needs a separately configured FFmpeg executable. Some AI functions also need local models, a compatible GPU, a local service or an AudD account. Album searches and song recognition send data to external services on request.
+- Live providers, physical receivers and all external AI integrations have not been verified end to end. Use network sharing only on a trusted LAN. Keep the player open for scheduled recordings. A protected library encrypts its index only. The original media stays accessible through Windows.
+
+---
+
 # Cloud Core Media Player 2.0.1 Preview 1
 
 **Windows x64 · Pre-release · Publisher: CloudCoreSoft**

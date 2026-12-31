@@ -1,6 +1,33 @@
-# CC Player 2.0.1 feature guide
+# CC Player 3.0.0 feature guide
 
 Use **Tools** in CC Modern or right-click in any player layout. Video-specific options appear after a file opens. Press **Ctrl+,** to reach Settings from a classic skin.
+
+## New playback controls
+
+**Continue watching** lists recent local videos with saved positions. History must be on. CC Player saves progress for videos at least 20 seconds long after two seconds of playback and clears the position near the end. Selecting a card resumes the video. **Ctrl+S** saves a PNG during playback. **Video tools → Screenshot gallery** opens the most recent 200 saved screenshots.
+
+**Skip intro & outro** stores first and last seconds for videos in the current folder. Zero disables a skip. Short videos and active A–B loops are protected from automatic outro skipping. **360° mouse pan** lets you drag the picture in videos tagged for spherical projection. **Ctrl+Shift+H** pauses and minimizes the focused player.
+
+See [Appearance](Look.md) for glass themes and Winamp imports, [Media studio](Studio.md) for local conversion, recovery and opt-in AI, and [Network & devices](Network.md) for TV, phone remote and receiver setup.
+
+## System & privacy
+
+- **GPU decoder** requests automatic selection, Direct3D 11, DXVA 2 or software decoding on the next play. Hardware support depends on the video format, driver and device. Rotation can require software decoding.
+- **Low memory mode** disables hover previews, gallery frame extraction, the home visualizer and transition preloading. The queue restores without checking each file at startup. Moved files may still appear.
+- **Recover interrupted playback** stores the current local file and a checkpoint about every ten seconds while history is on. After an unexpected exit, launch CC Player without a file to resume. Clean shutdown, stop and private playback remove the checkpoint.
+- **Private mode** suspends app queue saving, recent items, listening counts, bookmarks, library indexing to disk and resume tracking. Turn it off to clear the private queue and restore the previous list. Private mode cannot clear Windows logs, remote service history or files you explicitly save.
+- **Protected library** uses a 6–16 digit PIN. Choose a long, unique code. There is no PIN reset. Only the list of paths in `library.ccl` is encrypted. Original files, existing history and unprotected indexes remain accessible. Selecting **Play privately** opens a private queue. Exit private mode after playback to remove its entries.
+- **Explorer video thumbnails** offers missing extensions to the installed Windows video thumbnail provider for the current account. Codec support varies. Existing handlers are left alone. Toggle the command again to remove the added mappings.
+- **Download updates in background** opts into a daily startup check and a verified temporary download in the installed edition. Choose **Install update** to start the installer. Unused downloads are removed on close.
+- **Roll back to previous version** checks the chosen GitHub channel and saves a verified older installer. Back up the profile, uninstall the newer version in Windows Apps, then run that installer. New profile fields may be lost on downgrade. This is a user-confirmed process.
+
+## Music collection
+
+Use **Music tools → Live sound effects** for 3D surround, stereo widening, karaoke or automatic level normalization. Changing a filter reloads playback. Live streams restart at the live edge. For a permanent processed copy use Media studio. For bass boost use **Equalizer & presets**.
+
+With history on, favorite the current local song and choose a smart mix for frequent or less-played tracks. Up to 40 available tracks are queued. **Find duplicate songs** compares size and SHA-256 hashes in a chosen folder and its subfolders. It never deletes files. **Edit MP3 tags** writes a new copy with updated title, artist, album and genre. Unusual or damaged ID3 layouts are rejected.
+
+**Find album art** sends the search text you enter to Apple’s album search. Select a result to download its artwork for preview, then save a JPEG as `cover.jpg` alongside the album.
 
 ## Video
 
@@ -37,12 +64,12 @@ See the [Live TV guide](TvGuide.md) for M3U, HLS, JSON, favourites, logos, XMLTV
 
 **Settings → Preferences → General** controls interface language, next video, local queue, history, volume memory, tray minimization and startup checks. Choose **বাংলা** for the main controls, menus and preferences. Some messages, skin labels and specialist dialogs remain in English. In **Shortcuts**, select an action and press the new key combination. **Restore default shortcuts** resets the mappings. Double-click the tray icon to restore a minimized player.
 
-**Settings → Skin editor** provides three color presets and four color controls. Save a theme, then choose **Custom** for audio, video or both and click **Save skins**. Theme files are small JSON documents with four RGB colors. Import and export apply to CC Player themes. The classic references are original built-in layouts. The editor does not load third-party executables or Winamp skin archives.
+**Settings → Skin editor** provides three color presets and four color controls. Save a theme, then choose **Custom** for audio, video or both and click **Save skins**. Theme files are small JSON documents with four RGB colors. Import and export apply to CC Player themes. The classic references are original built-in layouts. Classic Winamp archives have a separate importer under **Appearance**.
 
 **Recent files** holds up to 100 local items. Restoring the queue selects a local item without starting playback. Stream URLs are excluded from automatic queue and recent-file storage. Manually exported playlists can still contain full URLs. Turning off history clears recent items and resume points. Bookmarks and music indexes are separate.
 
 ## Portable use
 
-Extract **CCPlayer-2.0.1-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
+Extract **CCPlayer-3.0.0-win-x64-portable.zip** into a writable directory. Keep **CCPlayer.portable** beside **CloudCoreMediaPlayer.exe**. Close the installed player first because both editions use the same single-instance mechanism. Portable mode places the profile under **Profile** beside the executable and skips installer registration. Keep that directory private. An existing x64 .NET 10 Desktop Runtime is required.
 
 For a portable update, close the app, extract a new portable ZIP into a fresh directory and copy your Profile directory over. About downloads the regular installer, which installs the desktop edition. GitHub startup alerts are optional and never launch setup automatically.

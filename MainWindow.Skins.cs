@@ -81,11 +81,12 @@ public partial class MainWindow
     private bool _eqEnabled = true;
     private readonly Dictionary<string, Size> _sizes = [];
     private bool IsModern => SkinId is "modern" or "custom";
-    private bool IsPhone => SkinId is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman";
+    private bool IsPhone => SkinId is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman" or "wsz";
     private static Visibility Vis(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
     private void RefreshSkin()
     {
         var target = _preferences.Resolve(_music);
+        if (target == PlayerSkin.Imported && !EnsureArchive()) target = PlayerSkin.Modern;
         bool change = target != _skin;
         var old = _skin;
         _skin = target;
@@ -109,7 +110,7 @@ public partial class MainWindow
             _movie = video ? new MovieControls(SkinId,SkinCommand) : null;
             MovieHeader.Child = _movie?.Header;
             MovieTransport.Child = _movie?.Transport;
-            if (IsPhone || old?.Id is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman") SetList(false);
+            if (IsPhone || old?.Id is "winamp" or "ultra" or "jukebox" or "jet" or "aimp" or "nokia" or "walkman" or "wsz") SetList(false);
             Frame.BorderBrush = PlayerSkin.Paint(SkinId switch {
                 "classic"=>"#164CC0", "divx"=>"#555555", "dvd"=>"#6A6A6A", "modern"=>"#2C394B", _=>"#101015" });
             Frame.Background = PlayerSkin.Paint(SkinId switch { "classic"=>"#053EBB", "divx"=>"#FFFFFF", _=>"#000000" });
@@ -124,6 +125,7 @@ public partial class MainWindow
     {
         var preferred = SkinId switch
         {
+            "wsz" => new Size(550,232),
             "winamp" => new Size(500,632), "ultra" => new Size(360,640), "jukebox" => new Size(420,560),
             "classic" => new Size(520,590), "divx" => new Size(786,548), "dvd" => new Size(1066,714),
             "wmp11" => new Size(960,702), "wmp12" => new Size(960,656), "real" => new Size(960,684),
@@ -156,6 +158,7 @@ public partial class MainWindow
     {
         var min = _fullscreen || _pictureInPicture ? new Size() : SkinId switch
         {
+            "wsz"=>new Size(330,140),
             "winamp"=>new Size(300,379),"ultra"=>new Size(234,416),"jukebox"=>new Size(240,320),
             "wmp11" or "wmp12" or "real" or "kmp" or "gom"=>new Size(690,400),
             "jet" or "aimp"=>new Size(460,220),"nokia" or "walkman"=>new Size(260,390),
@@ -185,6 +188,7 @@ public partial class MainWindow
         var original=WindowChrome.GetWindowChrome(this);
         double caption = _fullscreen ? 0 : SkinId switch
         {
+            "wsz"=>Math.Clamp(w*.045,11,34),
             "winamp"=>Math.Clamp(w*.044,10,24), "ultra"=>18,"jukebox"=>Math.Clamp(w*.068,12,28),
             "classic"=>_movie!.Header.Height*.44, "dvd"=>_movie!.Header.Height*.48,
             "jet" or "aimp" or "nokia" or "walkman"=>18,
@@ -209,8 +213,9 @@ public partial class MainWindow
     }
     private void UpdateModes()
     {
-        ShuffleButton.Foreground = _shuffle ? Accent : Muted;
-        RepeatButton.Foreground = _repeat > 0 ? Accent : Muted;
+        var inactive=IsModern && _displayedTheme is {} palette ? CustomTheme.TextOn(palette.Chrome) : Muted;
+        ShuffleButton.Foreground = _shuffle ? PlayFace.Background : inactive;
+        RepeatButton.Foreground = _repeat > 0 ? PlayFace.Background : inactive;
         UpdateDeck();
     }
     private void UpdateDeck()
@@ -229,7 +234,8 @@ public partial class MainWindow
             Playing=_active && _engine?.State==PlaybackState.Playing,Shuffle=_shuffle,Repeat=_repeat,
             Items=_deckItems??=_items.Select(i=>i.Title).ToArray(),Index=_index,Bands=_bands,Preamp=_preamp,EqEnabled=_eqEnabled
         };
-        if (MusicArt.Child is Canvas canvas) state.Draw(canvas);
+        if (MusicArt.Child is ArchiveDeck archive) archive.Update(state);
+        else if (MusicArt.Child is Canvas canvas) state.Draw(canvas);
         _movie?.Update(state);
     }
 
@@ -263,7 +269,7 @@ public partial class MainWindow
                 if(_active && _engine?.Seekable==true)
                 {
                     var pos=(long)(_engine.Length*Math.Clamp(value,0,1));
-                    _engine.Seek(pos); Timeline.Value=pos; Elapsed.Text=Clock(pos);
+                    UserSeek(pos); Timeline.Value=pos; Elapsed.Text=Clock(pos);
                 }
                 break;
             case "eq": ShowEqualizer();break;

@@ -98,12 +98,14 @@ try {
     }
     Invoke-WixBuild 'Player.Installer.wixproj' $msiDir $msiProperties
     $msiPath = Find-BuildOutput $msiDir 'CloudCoreMediaPlayer.msi'
+    & (Join-Path $PSScriptRoot 'Sign-Release.ps1') -Path $msiPath
     Invoke-WixBuild 'Online\Player.Setup.wixproj' $bundleDir @(
         "-p:RuntimeMinimum=$minimum", "-p:AppInstaller=$msiPath",
         "-p:RuntimeFileName=$runtimeFile", "-p:RuntimeDownloadUrl=$runtimeUrl",
         "-p:RuntimePayloadSize=$($runtime.size)", "-p:RuntimePayloadHash=$($runtime.sha512)"
     )
     $bundlePath = Find-BuildOutput $bundleDir 'CloudCoreMediaPlayerSetup.exe'
+    & (Join-Path $PSScriptRoot 'Sign-Release.ps1') -Path $bundlePath -Bundle
     & (Join-Path $PSScriptRoot 'Verify-Packaging.ps1') -AppPath $app -SetupPath $bundlePath -MsiPath $msiPath -ProductName $name -ProductVersion $version
     $null = New-Item -ItemType Directory -Path $output -Force
     $setup = Join-Path $output 'Setup.exe'

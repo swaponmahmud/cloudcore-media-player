@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     {
         _testing = testing;
         _prefs = testing || App.IsVerification ? new() : PlayerData.Load();
+        _hardware = _prefs.Decoder != "none";
         _profilePath = testing ? profilePath : App.IsVerification ? null : SkinPreferences.Location;
         InitializeComponent();
         SourceInitialized += InitializeDisplay;
@@ -68,6 +69,7 @@ public partial class MainWindow : Window
         AudioToolsReady();
         VideoToolsReady();
         TvToolsReady();
+        LookReady();
         RestorePreferences();
         _clock.Start();
     }
@@ -88,6 +90,7 @@ public partial class MainWindow : Window
             Import(request.Inputs, true, request.WorkingDirectory);
         else if (request.ChooseSkin && !_editingSkins)
             Dispatcher.InvokeAsync(() => PreferencesDialog(false));
+        else if (initial) RecoverSession();
     }
 
     private void OnClosing(object? sender, CancelEventArgs e)
@@ -96,6 +99,9 @@ public partial class MainWindow : Window
         if (_fullscreen) FullscreenDisplay.Mark(new System.Windows.Interop.WindowInteropHelper(this).Handle, false);
         SavePosition();
         SaveSession();
+        EndSession();
+        NetworkClosing();
+        LookClosing();
         CloseUtilities();
         VideoToolsClosing();
         AudioToolsClosing();
@@ -106,7 +112,7 @@ public partial class MainWindow : Window
 
     private void SavePosition(bool finished = false)
     {
-        if (!_prefs.KeepHistory || !_active || _history == null || _engine == null || Current is not { IsLocal: true } item) return;
+        if (_prefs.PrivateMode || !_prefs.KeepHistory || !_active || _history == null || _engine == null || Current is not { IsLocal: true } item) return;
         long time = _engine.Time, length = _engine.Length;
         if (!finished && (!_loaded || time < 2000 || length < 20000)) return;
         try { _history.SavePosition(item.Source, finished || time + 5000 >= length ? 0 : time); }
@@ -136,7 +142,7 @@ public partial class MainWindow : Window
         _loaded = _active = false;
         _audioDelay = _subDelay = 0;
         _resume = 0;
-        try { _resume = _prefs.KeepHistory ? _history?.Position(item.Source) ?? 0 : 0; }
+        try { _resume = !_prefs.PrivateMode && _prefs.KeepHistory ? _history?.Position(item.Source) ?? 0 : 0; }
         catch { Notice("Could not read the saved position."); }
         _lastSave = Environment.TickCount64;
         Queue.SelectedIndex = index;
@@ -154,6 +160,9 @@ public partial class MainWindow : Window
         VideoToolsStarting(item);
         TvToolsStarting(item);
         ResetSubtitles();
+        _engine.Decoder = _prefs.Decoder;
+        _skipIntro = true;
+        _panning = false;
         _engine.TrackOptions = SubtitleOptions();
         if (!PlayWithAudioTransition(item)) { Failed(); return; }
         _active = true;
@@ -169,6 +178,8 @@ public partial class MainWindow : Window
         VideoToolsTick();
         AudioToolsTick();
         TvToolsTick();
+        NetworkTick();
+        LookTick();
         SubtitleTick();
         if (_profilePath != null && now >= _nextSkinCheck)
         {
@@ -183,7 +194,7 @@ public partial class MainWindow : Window
         var state = _engine.State;
         if (TvReconnect(state)) return;
         if (state == PlaybackState.Error) { Failed(); return; }
-        if (state == PlaybackState.Ended)
+        if (state == PlaybackState.Ended || SkipCredits(item, state))
         {
             SavePosition(true);
             _active = false;
@@ -198,6 +209,7 @@ public partial class MainWindow : Window
         {
             _loaded = true;
             RememberRecent(item);
+            Checkpoint();
             _info = _engine.AudioInfo();
             SyncVolume();
             _engine.Rate(_speed);
@@ -207,6 +219,7 @@ public partial class MainWindow : Window
             if (_resume < len - 5000) _engine.Seek(_resume);
             _resume = 0;
         }
+        else SkipOpening(item);
         // Album artwork can create a video output for an audio-only file.
         bool video = _engine.HasVideo && !item.IsMusicOnly;
         Surface.Visibility = video ? Visibility.Visible : Visibility.Hidden;
@@ -228,7 +241,7 @@ public partial class MainWindow : Window
         }
         Duration.Text = len > 0 ? Clock(len) : "LIVE";
         UpdateDeck();
-        if (now - _lastSave >= 10000) { SavePosition(); _lastSave = now; }
+        if (now - _lastSave >= 10000) { SavePosition(); Checkpoint(); _lastSave = now; }
     }
 
     private void SetPlayIcon(bool playing)
@@ -243,6 +256,7 @@ public partial class MainWindow : Window
     {
         SavePosition();
         _active = _loaded = false;
+        EndSession();
         _engine?.Stop();
         VideoToolsStopped();
         AudioToolsStopped();
@@ -316,7 +330,7 @@ public partial class MainWindow : Window
     private void AddFiles(object? sender, RoutedEventArgs e) => ChooseFiles(false);
     private void ChooseFiles(bool play)
     {
-        var dialog = new OpenFileDialog { Filter = MediaFiles.Filter, Multiselect = true, Title = play ? "Open media" : "Add to playlist" };
+        var dialog = new OpenFileDialog { Filter = MediaFiles.Filter, Multiselect = true, AddToRecent = !_prefs.PrivateMode, Title = play ? "Open media" : "Add to playlist" };
         if (dialog.ShowDialog(this) == true) Import(dialog.FileNames, play);
     }
     private void AddFolder(object? sender, RoutedEventArgs e)
@@ -337,13 +351,14 @@ public partial class MainWindow : Window
     {
         Playlist.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         ArrangePlaylist();
-        ListButton.Foreground = show ? Accent : (Brush)FindResource("Ink");
+        ListButton.Foreground = show ? PlayFace.Background : _displayedTheme is { } palette ? CustomTheme.TextOn(palette.Chrome) : (Brush)FindResource("Ink");
         if (show && Current != null) Queue.ScrollIntoView(Current);
     }
     private void ToggleList(object? sender, RoutedEventArgs e) => SetList(Playlist.Visibility != Visibility.Visible);
     private void SaveList(object sender, RoutedEventArgs e)
     {
         if (_items.Count == 0) { Notice("Add media before saving a playlist."); return; }
+        if (_prefs.PrivateMode) { Notice("Playlist export is disabled in private mode."); return; }
         var d = new SaveFileDialog { Title = "Save playlist", DefaultExt = ".m3u8", Filter = "UTF-8 playlist|*.m3u8", FileName = "Playlist.m3u8" };
         if (_items.Any(item => !item.IsLocal)) d.Title = "Save playlist including full stream URLs";
         if (d.ShowDialog(this) == true)

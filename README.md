@@ -1,24 +1,28 @@
 # Cloud Core Media Player
 
-**[Download Setup.exe for Windows x64](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.1-preview.1/Setup.exe)** · [Pre-release notes](https://github.com/swaponmahmud/cloudcore-media-player/releases/tag/cloud-core-media-player-v2.0.1-preview.1) · [SHA-256](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.1-preview.1/Setup.exe.sha256)
+**[Download Setup.exe for Windows x64](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.0-preview.1/Setup.exe)** · [Pre-release notes](https://github.com/swaponmahmud/cloudcore-media-player/releases/tag/cloud-core-media-player-v3.0.0-preview.1) · [SHA-256](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.0-preview.1/Setup.exe.sha256)
 
-**CC Player 2.0.1** is a Windows 10 x64 media player from [CloudCoreSoft](https://cloudcoresoft.com/). It uses .NET 10 WPF and ships with VideoLAN LibVLC 3.0.24. No separate VLC installation or codec pack is required.
+**CC Player 3.0.0** is a Windows x64 media player from [CloudCoreSoft](https://cloudcoresoft.com/). It uses .NET 10 WPF and ships with VideoLAN LibVLC 3.0.24. No separate VLC installation or codec pack is required.
 
-[Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v2.0.1-preview.1/CCPlayer-2.0.1-win-x64-portable.zip) · [New features and settings](Features.md) · [Live TV guide](TvGuide.md)
+[Portable ZIP](https://github.com/swaponmahmud/cloudcore-media-player/releases/download/cloud-core-media-player-v3.0.0-preview.1/CCPlayer-3.0.0-win-x64-portable.zip) · [New features and settings](Features.md) · [Live TV guide](TvGuide.md)
+
+[Media studio and AI](Studio.md) · [TV and network devices](Network.md) · [Appearance and Winamp skins](Look.md)
+
+**New in 3.0.0** — Resume from a thumbnail, import a classic Winamp skin, watch a multi-channel TV grid or use a phone as a remote. **Tools → System & privacy** offers a PIN-protected media index, private mode, decoder selection, recovery and update options. **Media studio** uses a separately configured FFmpeg executable and optional AI services. Normal playback uses the bundled engine.
 
 Play local files, playlists and network streams in one window. Open **Tools** for video adjustments, bookmarks, a music library, lyrics, live TV and dual subtitles. Choose **Settings → Preferences** for Bengali controls, shortcut editing, session restore and optional update notifications.
 
-**2.0.1 Preview 1.** The installer is unsigned. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
+**3.0.0 Preview 1.** The installer is unsigned. Testing on Windows 11 and clean PCs with and without the runtime is pending. See the [release notes](RELEASE-NOTES.md).
 
 ![CC Player desktop window with playback controls](docs/player.png)
 
 ## Get updates from GitHub
 
-If you have 1.2.5 or earlier, run the 2.0.1 installer once to get the updater. In 1.2.6 and later, open **About CC Player** and select **Check for updates**. This preview includes pre-releases by default. Clear the checkbox before checking to see only stable releases for this session.
+If you have 1.2.5 or earlier, run the 3.0.0 installer once to get the updater. In 1.2.6 and later, open **About CC Player** and select **Check for updates**. This preview includes pre-releases by default. Clear the checkbox before checking to see only stable releases for this session.
 
-If 1.2.6 or 2.0.0 reports a timeout, download **Setup.exe** from the release page in your browser and install it once. The changes to the updater take effect in 2.0.1.
+If 1.2.6 or 2.0.0 reports a timeout, download **Setup.exe** from the release page in your browser and install it once. The improved download retries introduced in 2.0.1 are included.
 
-When a newer version appears, choose **Download update**. You can cancel while the player is checking or downloading. CC Player checks the size and SHA-256 digest published by GitHub and checks the product, publisher metadata and version in the installer. Save your playlist, then select **Install update**. The player closes once Setup starts. Follow the Windows prompts and open CC Player when setup finishes. Daily startup checks are optional. Downloads and installation require your action. Use a new ZIP for portable updates.
+When a newer version appears, choose **Download update**. You can cancel while the player is checking or downloading. CC Player checks the size and SHA-256 digest published by GitHub and checks the product, publisher metadata and version in the installer. Save your playlist, then select **Install update**. The player closes once Setup starts. Follow the Windows prompts and open CC Player when setup finishes. Daily startup checks and background downloads are optional. Installation always requires confirmation. Use a new ZIP for portable updates.
 
 A transfer has a 45-second network inactivity limit. There is no fixed 15-minute download cutoff. CC Player makes up to three attempts within one download and requests the remaining bytes when a partial transfer can be resumed. It starts over if the server returns the whole file. Cancelling clears the incomplete installer. A manual retry starts a new transfer. If the connection keeps failing, choose **Download in browser** for the selected release and compare the download against its published checksum before running it.
 
@@ -28,7 +32,7 @@ A transfer has a 45-second network inactivity limit. There is no fixed 15-minute
 
 Save any playlists or other work you want to keep, close all CC Player windows and run **Setup.exe**. Review the file association checkbox before clicking **Install**. Approve the installation if Windows asks. Setup checks the x64 .NET Desktop and Core runtimes against the application's requirements. If a compatible pair is present, setup skips the runtime download. Otherwise it downloads Microsoft .NET Desktop Runtime 10.0.15 over HTTPS, verifies its SHA-512 checksum and installs it first. If this step fails, check the setup log, restore connectivity if necessary and retry **Setup.exe**.
 
-Setup installs the app under `%ProgramFiles%\CloudCoreSoft\Cloud Core Media Player` and creates a Start menu shortcut. To upgrade, close any older preview copies and run the 2.0.1 preview installer under your usual account. Keep the existing skin preferences. If an older profile has a custom audio skin, opening the updated player without a file will show that audio skin until you choose otherwise.
+Setup installs the app under `%ProgramFiles%\CloudCoreSoft\Cloud Core Media Player` and creates a Start menu shortcut. To upgrade, close any older preview copies and run the 3.0.0 preview installer under your usual account. Keep the existing skin preferences. If an older profile has a custom audio skin, opening the updated player without a file will show that audio skin until you choose otherwise.
 
 ### Open files in the same window
 
@@ -143,9 +147,13 @@ Set `CC_PLAYER_PREVIEWS` to a writable output directory before the build to save
 
 Both builds run the single-window test against the published executable. To repeat it, run `.\Packaging\Test-SingleInstance.ps1 -AppPath .\CloudCoreMediaPlayer.exe` with the path to that build. The test uses silent files and its own session, leaving the user's playlist and settings alone.
 
-### Windows 10 x64 release checks
+### Optional Windows signing
 
-Run each command on a fresh disposable Windows 10 x64 guest or restore the corresponding snapshot first. Use a guest without the runtime for the first command and a compatible runtime for the other two. Use x64 PowerShell, a fresh results directory per run and the actual path to the same candidate installer. Check the runtime download, verification and installation order in the first log and the skipped download in the second.
+Set `CC_PLAYER_SIGNING_THUMBPRINT` to the thumbprint of a trusted CloudCoreSoft code-signing certificate in the current user’s Personal store. Make the Windows SDK `signtool.exe` available on PATH before running Build.ps1. The build signs the executable, MSI, detached Burn engine and final bundle with SHA-256 and checks each signature. Without this environment variable the artifacts are unsigned. The signing path needs verification with a real certificate.
+
+### Windows 10 and 11 x64 release checks
+
+Run each command on separate, fresh Windows 10 and Windows 11 x64 guests or restore the corresponding snapshot first. Use a guest without the runtime for the first command and a compatible runtime for the other two. Use x64 PowerShell, a fresh results directory per run and the actual path to the same candidate installer. Check the runtime download, verification and installation order in the first log and the skipped download in the second.
 
 ```powershell
 .\Packaging\Test-Setup.ps1 -SetupPath .\Setup.exe -RuntimeScenario Missing -ResultsDirectory .\results-missing -DisposableGuest
@@ -185,7 +193,7 @@ Use separate disposable snapshots for these checks.
 
 ### Empty window and upgrade checks
 
-1. In 1.2.2, save a custom audio skin followed by a video skin so the older profile starts on video. Close all windows, upgrade with the 2.0.1 installer and launch without a file. Confirm the custom audio skin appears and both saved skins remain selected.
+1. In 1.2.2, save a custom audio skin followed by a video skin so the older profile starts on video. Close all windows, upgrade with the 3.0.0 installer and launch without a file. Confirm the custom audio skin appears and both saved skins remain selected.
 2. On a fresh profile, select PowerMP3 followed by WMP 9 Classic. Verify **When empty** defaults to **Audio player**. Save and restart without a file. Repeat on another fresh profile in reverse order. Confirm both start with PowerMP3.
 3. Explicitly choose **When empty → Video player**, save and restart. Confirm the empty window uses the video skin. Play music, open a video and stop playback. Check the audio skin, video skin and saved empty layout in sequence.
 4. Preview a different empty layout and choose **Cancel**. Restart and check that the previous layout remains. Repeat the explicit choice and restart checks with **CC Modern** in one row and a distinct skin in the other.
@@ -194,14 +202,14 @@ Use separate disposable snapshots for these checks.
 
 Use a new three-part numeric version for every installer, including previews. Both Windows Installer and the updater compare the major, minor and patch numbers. A different tag suffix alone cannot upgrade an installed build. Update `Directory.Build.props` and `app.manifest` together and set `IncludePreviewUpdates` to `false` for stable builds.
 
-Publish to [GitHub Releases](https://github.com/swaponmahmud/cloudcore-media-player/releases) using tags such as `cloud-core-media-player-v2.0.1-preview.1` or `cloud-core-media-player-v2.0.2`. Attach the verified **Setup.exe** and its **Setup.exe.sha256** checksum. The updater checks up to 100 recent releases and requires the GitHub asset's own SHA-256 digest. It does not rely on the text in the release notes.
+Publish to [GitHub Releases](https://github.com/swaponmahmud/cloudcore-media-player/releases) using tags such as `cloud-core-media-player-v3.0.0-preview.1` or `cloud-core-media-player-v3.0.1`. Attach the verified **Setup.exe** and its **Setup.exe.sha256** checksum. The updater checks up to 100 recent releases and requires the GitHub asset's own SHA-256 digest. It does not rely on the text in the release notes.
 
 After a Release build, the following optional checks exercise the About dialog against a local bundle and download the newest public release for verification. Neither starts Setup. Replace the paths and expected version to match the release being tested.
 
 ```powershell
 $smoke = ".\Smoke\bin\Release\net10.0-windows\win-x64\Smoke.dll"
 dotnet $smoke --verify-update-file "C:\path\to\Setup.exe"
-dotnet $smoke --verify-update-feed 2.0.1
+dotnet $smoke --verify-update-feed 3.0.0
 ```
 
 Review the third-party notices and complete all Windows installation checks before a stable release.

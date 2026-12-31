@@ -44,7 +44,7 @@ public partial class MainWindow
 
     private async void HoverPosition(object sender, MouseEventArgs e)
     {
-        if (!PlayingVideo || _engine?.Seekable != true || Current is not { } item || !VideoPreview.Supports(item))
+        if (_prefs.LowMemory || !PlayingVideo || _engine?.Seekable != true || Current is not { } item || !VideoPreview.Supports(item))
         {
             HideThumbnail();
             return;

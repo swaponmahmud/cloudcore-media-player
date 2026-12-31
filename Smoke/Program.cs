@@ -48,6 +48,9 @@ internal static partial class Program
             LibraryTests.Run(dir);
             TestTvTools(dir);
             TestPreferences(dir);
+            TestCollection(dir);
+            TestNetwork(dir);
+            TestStudio(dir);
             TestSubtitles(dir);
             Console.WriteLine("PASS playlist and SQLite tests");
             Task.Run(() => TestUpdates(dir)).GetAwaiter().GetResult();
@@ -62,6 +65,7 @@ internal static partial class Program
             WaitFor(() => player.State == PlaybackState.Playing && player.HasVideo && player.Time > 250);
             Check(player.Resolution == "320 × 180" && player.Tracks(true).Any(t => t.Id >= 0 && t.Selected),
                 "video dimensions and active audio track");
+            Check(player.Pan(0,0,true) && player.Pan(1,1), "native 360 degree viewpoint commands");
             Check(player.Snapshot(Path.Combine(dir, "frame.png")), "request snapshot");
             WaitFor(() => File.Exists(Path.Combine(dir,"frame.png")) && new FileInfo(Path.Combine(dir,"frame.png")).Length > 100);
             Check(player.AddTrack(Path.Combine(dir, "sample.srt"), false), "attach SRT");
@@ -119,6 +123,13 @@ internal static partial class Program
             Check(home.Welcome.IsVisible && home.Surface.Handle != 0, "player window and native video surface");
             TestSkins(home, dir);
             TestToolsMenu(home);
+            TestLook(home,dir);
+            var menu=new System.Windows.Controls.ContextMenu();
+            home.AddAudioTools(menu);
+            var sound=menu.Items.OfType<System.Windows.Controls.MenuItem>().Single(i=>i.Header.ToString()=="Live sound effects");
+            foreach(int choice in new[]{1,5})
+                ((System.Windows.Controls.MenuItem)sound.Items[choice]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent));
+            Check(home.PlaybackFilters()=="spatializer:normvol","live spatializer and automatic normalization enabled together");
             TestWheelInput(home);
             home.Import([Path.Combine(dir, "sample.wav"), Path.Combine(dir, "sample.avi")], true);
             WaitFor(() => home.Timeline.IsEnabled && home.Timeline.Value > 0);

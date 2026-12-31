@@ -15,6 +15,7 @@ public partial class MainWindow
     private long _tvSampleAt, _tvStableSince, _tvRetryAt, _tvRecordingSince;
     private int _tvAttempts;
     private uint? _tvSample;
+    private uint? _tvFrames;
     private string _tvStatus = "No channel playing";
 
     private void TvToolsReady()
@@ -74,11 +75,14 @@ public partial class MainWindow
         _tvTuned ??= item.IsLocal ? null : _television.Channels.Find(c => c.Address == item.Source);
         _tvSampleAt = _tvRetryAt = _tvStableSince = 0;
         _tvSample = null;
+        _tvFrames = null;
         if (_tvTuned != null) _tvStatus = _tvTuned.Name + "  ·  Connecting…";
     }
 
     private void TvToolsStopped()
     {
+        if (_tvTuned != null) TvNetwork.Route(_tvTuned.Address, null);
+        _onBackup = false;
         _tvTuned = null;
         _tvRetryAt = 0;
         _tvAttempts = 0;
@@ -95,10 +99,15 @@ public partial class MainWindow
         if (_tvTuned == null || _engine == null || state is not (PlaybackState.Error or PlaybackState.Ended)) return false;
         if (_tvRetryAt != 0) return true;
         if (!_television.Reconnect || _tvAttempts >= 5 || state == PlaybackState.Ended && _engine.Length > 0) return false;
+        if (_tvBackups.TryGetValue(_tvTuned.Address, out string? alternate))
+        {
+            _onBackup = !_onBackup;
+            TvNetwork.Route(_tvTuned.Address, _onBackup ? alternate : null);
+        }
         int seconds = 2 << _tvAttempts++;
         _tvRetryAt = Environment.TickCount64 + seconds * 1000;
         _tvStableSince = 0;
-        _tvStatus = $"Reconnecting to {_tvTuned.Name} in {seconds} s  ·  {_tvAttempts}/5";
+        _tvStatus = $"Reconnecting to {_tvTuned.Name}{(_onBackup ? " (backup)" : "")} in {seconds} s  ·  {_tvAttempts}/5";
         Notice(_tvStatus, seconds * 1000);
         _tvWindow?.SetStatus(_tvStatus, true, _tvCapture != null);
         return true;
@@ -125,13 +134,17 @@ public partial class MainWindow
             if (now - _tvStableSince >= 10000) _tvAttempts = 0;
         }
         else _tvStableSince = 0;
-        uint? sample = _engine.TvInputBytes();
+        var quality = _engine.TvQuality();
+        uint? sample = quality?.Bytes;
         string rate = _tvSample is uint prior && sample is uint current
             ? $"  ·  {unchecked(current - prior) * 8d / (now - _tvSampleAt) / 1000:0.00} Mbps" : "";
+        if (_tvFrames is uint previous && quality is { } q && q.Displayed >= previous)
+            rate += $"  ·  {(q.Displayed - previous) * 1000d / (now - _tvSampleAt):0.0} fps  ·  {q.Lost} dropped";
+        _tvFrames = quality?.Displayed;
         _tvSampleAt = now;
         _tvSample = sample;
         string record = _tvCapture == null ? "" : "REC " + Clock(now - _tvRecordingSince) + "  ·  ";
-        _tvStatus = $"{record}{_tvTuned.Name}  ·  {state}{rate}  ·  Buffer {_buffer} ms";
+        _tvStatus = $"{record}{_tvTuned.Name}{(_onBackup ? " (backup)" : "")}  ·  {state}{rate}  ·  Buffer {_buffer} ms";
         _tvWindow?.SetStatus(_tvStatus, true, _tvCapture != null);
         NowTitle.Text = _tvStatus;
     }

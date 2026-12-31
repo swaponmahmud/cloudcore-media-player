@@ -6,7 +6,8 @@ namespace CloudCoreMediaPlayer;
 
 internal sealed record PlayerSkin(string Id, string Name)
 {
-    internal static readonly PlayerSkin Modern = new("modern", "CC Modern");
+    internal static readonly PlayerSkin Modern = new("modern", "Modern Glass");
+    internal static readonly PlayerSkin Imported = new("wsz", "Imported Winamp");
     internal static readonly PlayerSkin[] Video =
     [
         Modern,
@@ -45,6 +46,7 @@ internal sealed record SkinPreferences(string Video = "modern", string Audio = "
     public PlayerSkin Resolve(bool? audio)
     {
         bool music = audio ?? AudioHome;
+        if (music && Audio == "wsz") return PlayerSkin.Imported;
         return (music ? PlayerSkin.Audio : PlayerSkin.Video).FirstOrDefault(s => s.Id == (music ? Audio : Video)) ?? PlayerSkin.Modern;
     }
 

@@ -140,7 +140,7 @@ internal static class CaptionServices
         }
     }
 
-    private static string RequireFile(string path, string message, params string[] names)
+    internal static string RequireFile(string path, string message, params string[] names)
     {
         if (string.IsNullOrWhiteSpace(path) || !MediaFiles.IsLocalPath(path) || !File.Exists(path) ||
             names.Length > 0 && !names.Contains(Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
@@ -148,7 +148,7 @@ internal static class CaptionServices
         return Path.GetFullPath(path);
     }
 
-    private static async Task RunAsync(string executable, string work, CancellationToken token, string error, params string[] args)
+    internal static async Task RunAsync(string executable, string work, CancellationToken token, string error, params string[] args)
     {
         token.ThrowIfCancellationRequested();
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = work };

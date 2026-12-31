@@ -165,7 +165,7 @@ public partial class MainWindow
                     return list.ToArray();
                 });
                 if (token.IsCancellationRequested) return;
-                if (persist && !_testing)
+                if (persist && !_testing && !_prefs.PrivateMode)
                 {
                     Directory.CreateDirectory(PlayerData.Root);
                     string pending = index + "." + Guid.NewGuid().ToString("N");
@@ -218,7 +218,7 @@ public partial class MainWindow
         dialog.Loaded += (_, _) =>
         {
             Display([]);
-            if (!_testing && File.Exists(index))
+            if (!_testing && !_prefs.PrivateMode && File.Exists(index))
             {
                 try
                 {

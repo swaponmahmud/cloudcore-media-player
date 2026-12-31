@@ -28,10 +28,10 @@ public partial class MainWindow
             _mute = _prefs.Mute;
             SyncVolume();
         }
-        if (_prefs.KeepQueue && _prefs.Queue.Count > 0)
+        if (!_prefs.PrivateMode && _prefs.KeepQueue && _prefs.Queue.Count > 0)
         {
-            foreach (var path in _prefs.Queue)
-                if (File.Exists(path)) _items.Add(new MediaItem(path,Path.GetFileNameWithoutExtension(path)));
+            // Avoid probing thousands of files on startup. Validate the selected source on play.
+            foreach (var path in _prefs.Queue) _items.Add(new MediaItem(path,Path.GetFileNameWithoutExtension(path)));
             var selected = _items.FirstOrDefault(i=>i.Source == _prefs.LastSelection);
             if (selected != null) Queue.SelectedItem = selected;
             RefreshSkin();
@@ -48,7 +48,8 @@ public partial class MainWindow
     }
     private void RememberRecent(MediaItem item)
     {
-        if (!_prefs.KeepHistory || !PlayerData.Local(item.Source)) return;
+        if (_prefs.PrivateMode || !_prefs.KeepHistory || !PlayerData.Local(item.Source)) return;
+        if (item.IsAudio) Listening.Record(_prefs.Plays,item.Source);
         _prefs.Recent.RemoveAll(s=>s.Equals(item.Source,StringComparison.OrdinalIgnoreCase));
         _prefs.Recent.Insert(0,item.Source);
         if (_prefs.Recent.Count > 100) _prefs.Recent.RemoveAt(100);
@@ -83,11 +84,14 @@ public partial class MainWindow
         if (!_prefs.KeepHistory)
         {
             try { _history?.Clear(); } catch { Notice("Unable to clear resume positions."); }
+            _prefs.Plays.Clear();
+            EndSession();
             _prefs.Recent.Clear();
             _resume=0;
         }
         ApplyLanguage();
         if (owner!=this) BanglaUi.Apply(owner,_bangla);
+        if (!_prefs.UpdateAlerts) { _prefs.AutoDownload=false; ClearDownload(); }
         SaveSession();
         RefreshCaptions();
         if (_prefs.UpdateAlerts && !_testing) _ = CheckOnStartup();
@@ -124,7 +128,7 @@ public partial class MainWindow
         }
         if (rows.Items.Count == 0) Empty(); else rows.SelectedIndex=0;
         clear.Click+=(_,_)=>{
-            _prefs.Recent.Clear(); rows.Items.Clear(); Empty(); SaveSession();
+            _prefs.Recent.Clear(); _prefs.Plays.Clear(); rows.Items.Clear(); Empty(); SaveSession();
         };
         void Pick()
         {
@@ -153,12 +157,20 @@ public partial class MainWindow
             }
             if (header.HasItems) menu.Items.Add(header);
         }
-        Add(menu,"Recent files…",ShowRecent);
+        if (!_prefs.PrivateMode)
+        {
+            Add(menu,"Continue watching…",()=>ShowGallery(false));
+            Add(menu,"Recent files…",ShowRecent);
+        }
         Line(menu);
         Group("Video tools",AddVideoTools);
         Group("Music tools",AddAudioTools);
         Group("Live TV",AddTvTools);
         Group("Subtitle tools",AddSubtitleTools);
+        Group("Media studio",AddStudioTools);
+        Group("Network & devices",AddNetworkTools);
+        Group("Appearance",AddLookTools);
+        Group("System & privacy",AddSystemTools);
         Add(menu,"Preferences…",()=>EditPreferences(this));
     }
 
@@ -181,7 +193,7 @@ public partial class MainWindow
             case "Next": Next(this,e); break;
             case "Previous": Previous(this,e); break;
             case "Seek forward": case "Seek back":
-                if (_active && _engine != null) _engine.Seek(_engine.Time+(mapping.Key=="Seek forward"?10000:-10000)); break;
+                if (_active && _engine != null) UserSeek(_engine.Time+(mapping.Key=="Seek forward"?10000:-10000)); break;
             case "Volume up": case "Volume down": Volume.Value+=mapping.Key=="Volume up"?5:-5; break;
             case "Open files": ChooseFiles(true); break;
             case "Playlist": ToggleList(this,e); break;
@@ -229,11 +241,12 @@ public partial class MainWindow
         if (DateTime.UtcNow-_prefs.LastChecked < TimeSpan.FromDays(1)) return;
         _prefs.LastChecked=DateTime.UtcNow;
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        timeout.CancelAfter(TimeSpan.FromSeconds(90));
         try
         {
             var next=await GitHubUpdates.Shared.CheckAsync(typeof(MainWindow).Assembly.GetName().Version!,_prefs.PreviewUpdates,timeout.Token);
             if (next==null || timeout.IsCancellationRequested || !_prefs.UpdateAlerts) return;
+            if (_prefs.AutoDownload && !PlayerData.Portable && await StageUpdate(next)) return;
             InfoButton.Content=T("Update available");
             Notice($"CC Player {next.Version} is available. Open About to update.",12000);
         }
@@ -242,6 +255,7 @@ public partial class MainWindow
     private void CloseUtilities()
     {
         _lifetime.Cancel();
+        _prepared?.Dispose();
         _trayIcon?.ContextMenuStrip?.Dispose();
         _trayIcon?.Dispose();
         ResetSubtitles();

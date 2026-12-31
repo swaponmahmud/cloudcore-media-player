@@ -53,13 +53,13 @@ internal sealed class GitHubUpdates(HttpClient http, TimeSpan? retryDelay = null
                     HttpRequestError.ResponseEnded);
     }
 
-    internal async Task<PlayerUpdate?> CheckAsync(Version installed, bool includePreviews, CancellationToken token)
+    internal async Task<PlayerUpdate?> CheckAsync(Version installed, bool includePreviews, CancellationToken token, bool previous = false)
     {
         for (int attempt = 1; ; attempt++)
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(_idle);
-            try { return await ReadFeedAsync(installed, includePreviews, timeout.Token).ConfigureAwait(false); }
+            try { return await ReadFeedAsync(installed, includePreviews, timeout.Token, previous).ConfigureAwait(false); }
             catch (Exception ex) when (attempt < 2 && Transient(ex, token))
             {
                 await Task.Delay(_delay, token).ConfigureAwait(false);
@@ -67,7 +67,7 @@ internal sealed class GitHubUpdates(HttpClient http, TimeSpan? retryDelay = null
         }
     }
 
-    private async Task<PlayerUpdate?> ReadFeedAsync(Version installed, bool includePreviews, CancellationToken token)
+    private async Task<PlayerUpdate?> ReadFeedAsync(Version installed, bool includePreviews, CancellationToken token, bool previous = false)
     {
         using var request = Get(new Uri(Feed), "application/vnd.github+json");
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
@@ -88,7 +88,8 @@ internal sealed class GitHubUpdates(HttpClient http, TimeSpan? retryDelay = null
                 if (release.GetProperty("draft").GetBoolean()) continue;
                 string tag = release.GetProperty("tag_name").GetString() ?? "";
                 var match = ReleaseTag.Match(tag);
-                if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var version) || version <= current) continue;
+                if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var version) ||
+                    (previous ? version >= current : version <= current)) continue;
                 bool preview = release.GetProperty("prerelease").GetBoolean() || match.Groups[2].Success;
                 if (preview && !includePreviews) continue;
                 int number = match.Groups[2].Success ? int.Parse(match.Groups[2].Value) : 0;

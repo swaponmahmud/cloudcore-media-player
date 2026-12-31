@@ -49,6 +49,12 @@ internal sealed class UpdateInstaller : IDisposable
             throw new InvalidDataException("The downloaded file does not match the advertised CC Player installer.");
     }
 
+    internal void SaveVerifiedCopy(string destination)
+    {
+        if (_verified is null || _started) throw new InvalidOperationException();
+        File.Copy(InstallerPath, destination, false);
+    }
+
     internal void Start()
     {
         if (_verified is null || _started) throw new InvalidOperationException();

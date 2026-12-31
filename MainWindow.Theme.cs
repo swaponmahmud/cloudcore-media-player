@@ -30,7 +30,12 @@ public partial class MainWindow
     private static bool ThemeFileError(Exception ex) =>
         ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException;
 
-    private void ApplyTheme() => PaintTheme(SkinId=="custom" ? ReadTheme() : null);
+    private void ApplyTheme()
+    {
+        bool show=IsModern && _look.Wallpaper && Wallpaper.Source!=null;
+        Wallpaper.Visibility=WallpaperShade.Visibility=Vis(show);
+        PaintTheme(SkinId=="custom" ? ReadTheme() : IsModern ? _look.Light ? Scenery.Day : Scenery.Night : null);
+    }
 
     private void PaintTheme(CustomTheme? theme)
     {
@@ -62,14 +67,24 @@ public partial class MainWindow
         }
 
         var accent = PlayerSkin.Paint(theme.Accent);
-        var chrome = PlayerSkin.Paint(theme.Chrome);
+        var chrome = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(theme.Chrome),
+            (Color)ColorConverter.ConvertFromString(theme.Backdrop),98);
+        chrome.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(theme.Chrome),.8));
         var text = CustomTheme.TextOn(theme.Chrome);
         var stage = CustomTheme.TextOn(theme.Backdrop);
         var glyph = CustomTheme.TextOn(theme.Accent);
         Set(Header,Panel.BackgroundProperty,chrome);
         Set(Controls,Border.BackgroundProperty,chrome);
         Set(Backdrop,Panel.BackgroundProperty,theme.CanvasBrush());
-        Set(Landscape,OpacityProperty,0d);
+        Landscape.Palette=theme;
+        var dim=(Color)ColorConverter.ConvertFromString(theme.Backdrop);
+        dim.A=236;
+        var clear=dim;
+        clear.A=22;
+        WallpaperShade.Background=new LinearGradientBrush(dim,clear,0)
+            { GradientStops={new GradientStop(dim,.23)} };
+        Set(UrlButton,Control.ForegroundProperty,stage);
+        Set(UrlButton,Control.BackgroundProperty,PlayerSkin.Paint(stage==Brushes.White?"#283F617D":"#75FFFFFF"));
         Set(WelcomeTitle,TextBlock.ForegroundProperty,stage);
         Set(WelcomeHint,TextBlock.ForegroundProperty,stage);
         Set(AudioTitle,TextBlock.ForegroundProperty,stage);

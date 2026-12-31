@@ -42,7 +42,7 @@ public partial class MainWindow
     {
         if (_engine == null || !_active) return;
         if (_pictureInPicture && _music == true) ExitPictureInPicture();
-        if (_rotatePosition is long position && _engine is { HasVideo: true, State: PlaybackState.Playing })
+        if (_rotatePosition is long position && _engine.State==PlaybackState.Playing && (_engine.HasVideo || Current?.IsAudio==true))
         {
             if (position > 0 && _engine.Seekable) _engine.Seek(position);
             if (_rotateAudio is int audio) _engine.SelectTrack(true, audio);
@@ -96,6 +96,7 @@ public partial class MainWindow
 
     private void AddVideoTools(ContextMenu menu)
     {
+        if (!_prefs.PrivateMode) Add(menu, "Screenshot gallery…", () => ShowGallery(true));
         if (!_pictureInPicture)
             Add(menu, "Always on top", () =>
             {
@@ -111,6 +112,8 @@ public partial class MainWindow
         {
             Add(menu, _pictureInPicture ? "Restore full player" : "Picture in picture", TogglePictureInPicture);
             Add(menu, "Zoom and color…", ShowPictureAdjustments);
+            Add(menu, "360° mouse pan", TogglePan, _panning);
+            if (!_prefs.PrivateMode && Current.IsLocal) Add(menu, "Skip intro & outro…", EpisodeSettings);
             Add(menu, $"Rotate video    {_rotation}°", () =>
             {
                 var angles = new ContextMenu();
@@ -130,7 +133,7 @@ public partial class MainWindow
                 Add(menu, $"Set loop end B    (A at {Clock(start)})", SetLoopEnd);
                 Add(menu, "Clear A–B loop", _loop.Clear);
             }
-            if (Current.IsLocal && !MediaFiles.IsPlaylist(Current.Source))
+            if (!_prefs.PrivateMode && Current.IsLocal && !MediaFiles.IsPlaylist(Current.Source))
                 Add(menu, "Bookmarks…", ShowBookmarks);
         }
         Line(menu);
@@ -237,7 +240,13 @@ public partial class MainWindow
 
     internal void RotateVideo(int angle)
     {
-        if (_engine == null || !PlayingVideo || Current is not { } item || angle == _rotation ||
+        if (angle==_rotation || !PlayingVideo) return;
+        ReloadPlayback(angle);
+    }
+
+    private void ReloadPlayback(int angle)
+    {
+        if (_engine == null || !_active || Current is not { } item ||
             angle is not (0 or 90 or 180 or 270)) return;
         long position = _engine.Seekable ? _engine.Time : 0;
         bool paused = _engine.State == PlaybackState.Paused;
@@ -247,12 +256,14 @@ public partial class MainWindow
         if (!ReplaceVideoEngine(angle)) return;
         _loaded = false;
         _resume = 0;
+        _skipIntro = false;
         _rotatePosition = position;
         _rotateAudio = audio;
         _rotateSubtitle = subtitle;
         _pauseOnRotation = paused;
         _engine.TrackOptions = SubtitleOptions();
         if (paused) _engine.Volume(0, true);
+        _engine.Decoder = _prefs.Decoder;
         if (!_engine.Play(item, angle == 0 && _hardware, _buffer)) { Failed(); return; }
         _engine.Rate(_speed);
         if (!paused) SyncVolume();

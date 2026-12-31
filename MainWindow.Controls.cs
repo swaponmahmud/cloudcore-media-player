@@ -22,18 +22,19 @@ public partial class MainWindow
     {
         if (!_drag) return;
         _drag = false;
-        _engine?.Seek((long)Timeline.Value);
+        UserSeek((long)Timeline.Value);
     }
     private void PreviewTime(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_drag) Elapsed.Text = Clock((long)e.NewValue);
     }
-    private void Mute(object? sender, RoutedEventArgs e) { _mute = !_mute; SyncVolume(); }
+    private void Mute(object? sender, RoutedEventArgs e) { _mute = !_mute; SyncVolume(); ShowVolumeOsd(); }
     private void VolumeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (!IsInitialized) return;
         _mute = false;
         SyncVolume();
+        if (IsLoaded) ShowVolumeOsd();
     }
     private void SyncVolume()
     {
@@ -69,11 +70,14 @@ public partial class MainWindow
         Volume.Value = Math.Clamp(Volume.Value + steps * 5, Volume.Minimum, Volume.Maximum);
         // At a limit ValueChanged may not fire, but a wheel step must still unmute.
         if (_mute) { _mute = false; SyncVolume(); }
+        ShowVolumeOsd();
         Notice($"Volume {VolumeLabel.Text}", 1100);
     }
 
     private void Shortcut(object sender, KeyEventArgs e)
     {
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.H)
+        { if (!e.IsRepeat) BossKey(); e.Handled=true; return; }
         if (!Queue.IsKeyboardFocusWithin && Keyboard.Modifiers == ModifierKeys.None && TvKey(e.Key))
         { e.Handled = true; return; }
         if (HandleShortcut(e)) return;
@@ -106,7 +110,7 @@ public partial class MainWindow
                 case Key.F: case Key.F11: if (!e.IsRepeat) ToggleFull(); break;
                 case Key.Escape: if (_fullscreen) ToggleFull(); else SetList(false); break;
                 case Key.Right: case Key.Left:
-                    if (_active && _engine != null) _engine.Seek(_engine.Time + (e.Key == Key.Right ? 10000 : -10000));
+                    if (_active && _engine != null) UserSeek(_engine.Time + (e.Key == Key.Right ? 10000 : -10000));
                     break;
                 case Key.Up: case Key.Down: Volume.Value += e.Key == Key.Up ? 5 : -5; break;
                 case Key.PageDown: Move(1); break;
@@ -121,13 +125,14 @@ public partial class MainWindow
     }
     private void StageClick(object sender, MouseButtonEventArgs e)
     {
+        if (_panning) _panFrom=e.GetPosition(Stage);
         if (e.ClickCount == 2 && _active && !IsPhone) { ToggleFull(); e.Handled = true; }
         else if (e.ClickCount == 2 && !_active && _movie != null) { ChooseFiles(true); e.Handled = true; }
         Focus();
     }
     private void StageMenu(object sender, MouseButtonEventArgs e) { Reveal(); OptionsMenu(sender, e); }
     private void FullScreen(object sender, RoutedEventArgs e) => ToggleFull();
-    private void OnMovement(object sender, MouseEventArgs e) => Reveal();
+    private void OnMovement(object sender, MouseEventArgs e) { PanVideo(e); Reveal(); }
     private void Reveal()
     {
         if (_pictureInPicture) return;
@@ -154,6 +159,7 @@ public partial class MainWindow
     }
     private void ShowAbout(object sender, RoutedEventArgs e)
     {
+        if (_prepared != null && OfferPrepared()) return;
         if (new AboutWindow { Owner = this }.ShowDialog() == true)
             Dispatcher.InvokeAsync(Close);
     }
@@ -177,7 +183,7 @@ public partial class MainWindow
         Add(menu, "Open files…", () => ChooseFiles(true));
         Add(menu, "Open stream…", () => OpenStream(this, e));
         Add(menu, "Add folder…", () => AddFolder(this, e));
-        Add(menu, "Recent files…", ShowRecent);
+        if (!_prefs.PrivateMode) Add(menu, "Recent files…", ShowRecent);
         menu.PlacementTarget = (Button)sender;
         menu.Placement = PlacementMode.Bottom;
         menu.IsOpen = true;
@@ -240,7 +246,15 @@ public partial class MainWindow
     {
         if (_engine?.HasVideo != true) { Notice("Play a video first."); return; }
         var d = new SaveFileDialog { Filter = "PNG image|*.png", FileName = $"CC-Player-{DateTime.Now:yyyyMMdd-HHmmss}.png" };
-        if (d.ShowDialog(this) == true) Notice(_engine.Snapshot(d.FileName) ? "Snapshot requested." : "Snapshot failed.");
+        if (d.ShowDialog(this) != true) return;
+        if (!_engine.Snapshot(d.FileName)) { Notice("Snapshot failed."); return; }
+        if (!_prefs.PrivateMode)
+        {
+            _prefs.Screenshots.Remove(d.FileName);
+            _prefs.Screenshots.Insert(0,d.FileName);
+            if (_prefs.Screenshots.Count>200) _prefs.Screenshots.RemoveAt(200);
+        }
+        Notice("Snapshot requested.");
     }
     private void OptionsMenu(object sender, RoutedEventArgs e)
     {
@@ -263,7 +277,6 @@ public partial class MainWindow
         Add(menu, "Playlist", () => ToggleList(sender, e), Playlist.IsVisible);
         AddFeatureMenus(menu);
         Line(menu);
-        Add(menu, "Hardware decoding", () => { _hardware = !_hardware; Notice("Decoder change applies to the next playback."); }, _hardware);
         Add(menu, $"Stream buffer    {_buffer} ms", () =>
         {
             _buffer = _buffer switch { 1000 => 2000, 2000 => 5000, 5000 => 300, _ => 1000 };

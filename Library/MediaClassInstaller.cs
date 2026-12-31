@@ -148,6 +148,7 @@ internal static class MediaClassInstaller
             if (!string.Equals(expected, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)
                 || !InteractiveUser() || (install && !FileAssociations.Registered())) return 2;
             int errors = Apply(new UserClasses(), install);
+            if (!install) ExplorerVideo.Change(false);
             SHChangeNotify(0x08000000, 0, 0, 0); // SHCNE_ASSOCCHANGED
             return errors == 0 ? 0 : 1;
         }

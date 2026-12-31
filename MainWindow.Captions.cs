@@ -24,6 +24,7 @@ public partial class MainWindow
     private string[] SubtitleOptions()
     {
         var options = new List<string>();
+        if (PlaybackFilters() is { Length:>0 } filters) options.Add("--audio-filter="+filters);
         void Language(string name, string code)
         {
             if (Array.IndexOf(PreferencesWindow.Languages, code) > 0) options.Add($"--{name}-language={code}");

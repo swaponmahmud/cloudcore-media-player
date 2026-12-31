@@ -6,7 +6,7 @@
           AboutUrl="$(var.ProductWebsite)" HelpUrl="$(var.ProductWebsite)" Compressed="yes"
           IconSourceFile="$(var.ProductIconPath)">
     <bal:Condition Condition="NativeMachine = 34404 AND VersionNT &gt;= v10.0 AND NTProductType = 1"
-                   Message="Install $(var.Product) on an x64 PC running Windows 10." />
+                   Message="Install $(var.Product) on an x64 PC running Windows 10 or Windows 11." />
     <BootstrapperApplication>
       <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" ThemeFile="$(sys.SOURCEFILEDIR)PlayerTheme.xml" LicenseUrl="" SuppressOptionsUI="yes"
           ShowVersion="yes" LaunchTarget="[ProgramFiles64Folder]$(var.Company)\$(var.Product)\CloudCoreMediaPlayer.exe" />

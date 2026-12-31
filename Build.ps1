@@ -39,6 +39,7 @@ Invoke-PlayerSdk build $smoke --no-restore -c Release
 Invoke-PlayerSdk (Join-Path $PSScriptRoot 'Smoke\bin\Release\net10.0-windows\win-x64\Smoke.dll') @Samples
 Invoke-PlayerSdk publish $project --no-restore -c Release '-p:DebugSymbols=false' '-p:DebugType=None' -o $app
 $exe = Join-Path $app 'CloudCoreMediaPlayer.exe'
+& (Join-Path $PSScriptRoot 'Packaging\Sign-Release.ps1') -Path $exe
 if ((Get-Item -LiteralPath $exe).VersionInfo.CompanyName -cne 'CloudCoreSoft') { throw 'Incorrect company metadata' }
 & (Join-Path $PSScriptRoot 'Packaging\Test-SingleInstance.ps1') -AppPath $exe
 foreach ($page in 'about','home') {

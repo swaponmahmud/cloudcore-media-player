@@ -22,7 +22,7 @@ public partial class MainWindow
         _musicClock.Tick += (_, _) =>
         {
             if (_engine == null || !_active || _audioClosing) return;
-            if (_transition >= 0) MixUpcoming();
+            if (!_prefs.LowMemory && _transition >= 0) MixUpcoming();
             DrawMusicView();
         };
         if (_testing || AudioProfile.Read(AudioProfilePath) is not { } profile) return;
@@ -76,11 +76,13 @@ public partial class MainWindow
 
     private void UpdateMusicClock() =>
         _musicClock.IsEnabled = _active && !_audioClosing &&
-            (_musicView != null || (_transition >= 0 && Current is { IsMusicOnly: true, IsLocal: true }));
+            (_musicView != null || (!_prefs.LowMemory && _transition >= 0 && Current is { IsMusicOnly: true, IsLocal: true }));
 
     internal void AddAudioTools(ContextMenu menu)
     {
         Add(menu, "Music library…", ShowMusicLibrary);
+        AddCollectionTools(menu);
+        AddLiveEffects(menu);
         Add(menu, "Lyrics & spectrum…", ShowMusicView);
         Add(menu, "Mini player", ShowMiniPlayer, _mini != null);
         Add(menu, "Equalizer & presets…", ShowEqualizer);

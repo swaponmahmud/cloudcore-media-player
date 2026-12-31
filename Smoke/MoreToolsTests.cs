@@ -52,7 +52,7 @@ internal static partial class Program
         var menu = new System.Windows.Controls.ContextMenu();
         home.AddFeatureMenus(menu);
         var groups = menu.Items.OfType<System.Windows.Controls.MenuItem>().Where(i=>i.HasItems).ToArray();
-        Check(groups.Length==4 && groups.Select(i=>i.Header.ToString()).SequenceEqual(new[]{"Video tools","Music tools","Live TV","Subtitle tools"}), "Tools exposes interactive video, music, live TV and subtitle submenus");
+        Check(groups.Length==8 && groups.Select(i=>i.Header.ToString()).SequenceEqual(new[]{"Video tools","Music tools","Live TV","Subtitle tools","Media studio","Network & devices","Appearance","System & privacy"}), "Tools exposes interactive video, music, live TV and subtitle submenus");
         BanglaUi.Apply(home,true);
         Check(home.ToolsButton.Content.Equals("টুলস"), "main toolbar language change");
         BanglaUi.Apply(home,false);

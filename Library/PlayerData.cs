@@ -11,6 +11,16 @@ internal sealed class PlayerData
     internal static string Root => Portable ? Path.Combine(AppContext.BaseDirectory, "Profile")
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CloudCoreSoft", "CC Player");
     private static string Location => Path.Combine(Root, "player.json");
+    public bool PrivateMode { get; set; }
+    public bool Normalize { get; set; }
+    public string ListeningMode { get; set; } = "";
+    public bool LowMemory { get; set; }
+    public bool AutoDownload { get; set; }
+    public bool CrashRecovery { get; set; } = true;
+    public string Decoder { get; set; } = "any";
+    public Dictionary<string,EpisodeRule> Rules { get; set; } = [];
+    public Dictionary<string,Listening> Plays { get; set; } = [];
+    public List<string> Screenshots { get; set; } = [];
     public bool AutoNext { get; set; } = true;
     public bool KeepQueue { get; set; } = true;
     public bool KeepHistory { get; set; } = true;
@@ -49,6 +59,14 @@ internal sealed class PlayerData
             p.Recent = (p.Recent ?? []).Where(Local).Take(100).ToList();
             p.Queue = (p.Queue ?? []).Where(Local).Take(10000).ToList();
             p.Keys ??= [];
+            p.Decoder = ValidDecoder(p.Decoder);
+            if(p.ListeningMode is not ("spatializer" or "karaoke" or "stereowiden")) p.ListeningMode="";
+            p.Rules = (p.Rules ?? []).Where(k=>k.Value is { Intro: >=0 and <=3600, Outro: >=0 and <=3600 })
+                .Take(500).ToDictionary();
+            p.Plays = (p.Plays ?? []).Where(k=>Local(k.Key) && k.Value is { Count: >=0 })
+                .Take(5000).ToDictionary();
+            p.Screenshots = (p.Screenshots ?? []).Where(s=>!string.IsNullOrEmpty(s) && MediaFiles.IsLocalPath(s)
+                && s.EndsWith(".png",StringComparison.OrdinalIgnoreCase)).Take(200).ToList();
             p.Volume = Math.Clamp(p.Volume, 0, 200);
             p.SubtitleSize = Math.Clamp(p.SubtitleSize, 12, 64);
             p.SubtitleHeight = Math.Clamp(p.SubtitleHeight, 0, 85);
@@ -62,8 +80,10 @@ internal sealed class PlayerData
         MediaFiles.IsLocalPath(path) && !MediaFiles.IsPlaylist(path) && !path.Any(char.IsControl) &&
         (MediaFiles.IsAudioFile(path) || MediaFiles.VideoExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase));
 
+    internal static string ValidDecoder(string? name) => name is "none" or "dxva2" or "d3d11va" ? name : "any";
     internal void Capture(IEnumerable<MediaItem> items, MediaItem? selected)
     {
+        if (PrivateMode) return;
         Queue = KeepQueue ? items.Where(i => i.IsLocal && Local(i.Source)).Take(10000).Select(i => i.Source).ToList() : [];
         LastSelection = KeepQueue && selected != null && Local(selected.Source) ? selected.Source : null;
         if (!KeepHistory) Recent.Clear();

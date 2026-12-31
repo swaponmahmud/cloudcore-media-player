@@ -5,113 +5,94 @@ namespace CloudCoreMediaPlayer;
 
 public sealed class Scenery : FrameworkElement
 {
-    private static Color C(string hex) => (Color)ColorConverter.ConvertFromString("#" + hex);
-    private static SolidColorBrush Ink(string hex) => new(C(hex));
-    private static LinearGradientBrush Fade(string top, string bottom, double angle = 90) =>
-        new(C(top), C(bottom), angle);
+    internal static readonly CustomTheme Night = new("#67F0D5","#101D30","#081224","#16578E");
+    internal static readonly CustomTheme Day = new("#116AB3","#F2F8FF","#E8F4FF","#95DCEC");
+    private CustomTheme _palette=Night;
+    internal CustomTheme Palette
+    {
+        get=>_palette;
+        set { if (_palette!=value) { _palette=value; InvalidateVisual(); } }
+    }
 
     protected override void OnRender(DrawingContext dc)
     {
-        if (ActualHeight < 1 || ActualWidth < 1) return;
-        // Scale both axes with the height so the moon stays round in cinema mode.
-        double scale = ActualHeight / 600, width = ActualWidth / scale, moon = width * .74;
-        const double shore = 399;
-        dc.PushTransform(new ScaleTransform(scale, scale));
-        dc.PushClip(new RectangleGeometry(new Rect(0, 0, width, 600)));
-        var random = new Random(1293);
-        double Noise() => random.NextDouble();
-
-        var sky = Fade("071426", "65CED1");
-        sky.GradientStops.Add(new GradientStop(C("123753"), .46));
-        sky.GradientStops.Add(new GradientStop(C("29748B"), .78));
-        dc.DrawRectangle(sky, null, new Rect(0, 0, width, shore));
-        void Glow(double x, double y, double rx, double ry, string tint) =>
-            dc.DrawEllipse(new RadialGradientBrush(C(tint), C("005FFDE9")), null, new Point(x, y), rx, ry);
-        Glow(moon, 345, width * .46, 300, "A579F3D9");
-        Glow(moon, 204, 245, 245, "5FA1FFF1");
-        Glow(moon, 204, 92, 92, "6DC1FFF3");
-        var stars = new[] { Ink("54BAE8EC"), Ink("8BC4F6FD"), Ink("FFE2FFFF") };
-        for (int i = 0; i < 340; i++)
+        if(ActualWidth<1 || ActualHeight<1) return;
+        var area=new Rect(RenderSize);
+        dc.PushClip(new RectangleGeometry(area));
+        dc.DrawRectangle(Palette.CanvasBrush(),null,area);
+        Color C(string color,byte alpha=255)
         {
-            double x = Noise() * width, y = Noise() * 267, size = Math.Pow(Noise(), 4);
-            dc.DrawEllipse(stars[(int)(size * 2.1)], null, new Point(x, y), .48 + size, .48 + size);
+            var c=(Color)ColorConverter.ConvertFromString(color);
+            return Color.FromArgb(alpha,c.R,c.G,c.B);
         }
-        dc.DrawEllipse(Fade("F2FFF8", "A9F9DE"), null, new Point(moon, 204), 42, 42);
-
-        dc.DrawRectangle(Fade("327E91", "071627"), null, new Rect(0, shore, width, 600 - shore));
-        Glow(moon, 433, 148, 160, "696CF3D9");
-
-        // Each profile is a strip of peaks. The lake mirrors the same broken skyline.
-        void Ridge(string peak, string baseColor, double roughness, double trees, params double[] heights)
+        var accent=Palette.Accent;
+        var glow=Palette.Glow;
+        var ice=CustomTheme.TextOn(Palette.Backdrop)==Brushes.Black?"#156D9D":"#CAFCFF";
+        var w=ActualWidth;var h=ActualHeight;
+        var cx=w*.77;var cy=h*.49;
+        void Light(double x,double y,double rx,double ry,string color,byte alpha) =>
+            dc.DrawEllipse(new RadialGradientBrush(C(color,alpha),C(color,0)),null,new Point(x,y),rx,ry);
+        Light(w*.64,h*.19,w*.53,h*.86,glow,158);
+        Light(w*.88,h*.28,w*.32,h*.68,accent,107);
+        Light(w*.47,h*.97,w*.63,h*.39,glow,95);
+        dc.PushTransform(new ScaleTransform(w/1100,h/520));
+        var glassEdge=new Pen(new SolidColorBrush(C(ice,42)),1);
+        var sheet=Geometry.Parse("M-100,540 C336,392 483,542 722,374 S1119,24 1238,51 L1260,640 H-100 Z");
+        for(int i=0;i<4;i++)
         {
-            var ridge = new StreamGeometry();
-            var forest = new StreamGeometry { FillRule = FillRule.Nonzero };
-            double floor = trees >= 40 ? 603 : shore + 1;
-            using (var edge = ridge.Open())
-            using (var pine = forest.Open())
+            dc.PushTransform(new TranslateTransform(0,28*i));
+            dc.DrawGeometry(new LinearGradientBrush(C(accent,(byte)(10+9*i)),C(glow,28),40),glassEdge,sheet);
+            dc.Pop();
+        }
+        dc.Pop();
+        // A folded, translucent play ribbon with a cut-out centre and reflected edges.
+        if(w>640 && h>184)
+        {
+            double scale=Math.Min(w/1120,h/570);
+            dc.PushTransform(new TranslateTransform(cx,cy));
+            dc.PushTransform(new ScaleTransform(scale,scale));
+            Light(0,145,165,25,accent,61);
+            Light(0,95,225,125,glow,131);
+            var rim=new Pen(new SolidColorBrush(C(ice,160)),1.6);
+            void Ribbon(string path,params Color[] colors)
             {
-                edge.BeginFigure(new Point(-1, floor), true, true);
-                // Fixed sample indices keep the peaks and trees stationary while resizing.
-                double offset = 0;
-                int nextTree = 0;
-                for (int sample = 0; sample <= 601; sample++)
-                {
-                    double x = width * sample / 600;
-                    double p = Math.Min(heights.Length - 1.001, sample / 600d * (heights.Length - 1));
-                    int n = (int)p;
-                    offset = offset * .8 + (Noise() - .5) * roughness;
-                    double y = heights[n] + (heights[n + 1] - heights[n]) * (p - n) + offset;
-                    edge.LineTo(new Point(x, y), true, false);
-                    if (trees == 0 || sample < nextTree || y >= floor) continue;
-                    double h = trees * (.19 + Noise() * .81) * Math.Min(1, (floor - y) / 80);
-                    nextTree = sample + (int)Math.Ceiling(h * .0425);
-                    pine.BeginFigure(new Point(x, y - h), true, true);
-                    for (int side = -1; side <= 1; side += 2)
-                        for (int b = 0; b < 16; b++)
-                        {
-                            double t = (side < 0 ? b : 15 - b) / 15d;
-                            double r = (b % 2 == 0 ? .10 : .19) * (.75 + Noise() * .5) * t;
-                            pine.LineTo(new Point(x + side * r * h, y - h * (1 - t) + t * 3), true, false);
-                        }
-                }
-                edge.LineTo(new Point(width + 2, floor), true, false);
+                var brush=new LinearGradientBrush { StartPoint=new(.07,.04),EndPoint=new(.87,.91) };
+                for(int i=0;i<colors.Length;i++) brush.GradientStops.Add(new(colors[i],(double)i/(colors.Length-1)));
+                dc.DrawGeometry(brush,rim,Geometry.Parse(path));
             }
-            ridge.Freeze();
-            forest.Freeze();
-            dc.DrawGeometry(Fade(peak, baseColor), null, ridge);
-            dc.DrawGeometry(Ink(peak), null, forest);
-            if (trees >= 40) return;
-            dc.PushTransform(new ScaleTransform(1, -.72, 0, shore));
-            dc.PushOpacity(.68);
-            dc.DrawGeometry(Fade(peak, baseColor), null, ridge);
-            dc.Pop();
-            dc.Pop();
+            Ribbon("M-85,-122 Q-109,-108 -109,-71 L-109,74 Q-109,136 -57,114 L82,38 Q142,2 99,-31 L54,-52 L-48,11 L-48,-65 Q-47,-118 -85,-122 Z",
+                C(ice,123),C(accent,190),C("#488CFE",200),C(glow,192));
+            Ribbon("M-109,42 L-109,-83 Q-109,-149 -54,-120 L111,-30 Q143,-11 109,17 Q98,-4 57,-15 L-47,-71 L-47,8 Z",
+                C(ice,232),C(accent,217),C("#14C9BF",168),C(ice,124));
+            Ribbon("M-109,41 L51,-44 Q94,-62 119,-23 Q145,8 92,31 L-58,114 Q-110,137 -109,74 Q-92,105 -59,82 L43,28 Q83,7 56,-13 L-109,74 Z",
+                C(ice,151),C(accent,180),C("#4282F7",200),C(glow,154));
+            Light(-72,-106,80,26,"#FFFFFF",140);
+            Light(31,48,98,59,accent,105);
+            dc.Pop();dc.Pop();
         }
+        dc.Pop();
+    }
+}
 
-        Ridge("448D9D", "61B9BC", 6, 0, 250, 257, 302, 267, 310, 211, 266, 201, 243, 270, 324, 303, 333, 277, 234, 273, 223);
-        Ridge("215470", "36788A", 6, 0, 233, 302, 276, 330, 243, 265, 176, 242, 284, 269, 330, 346, 331, 297, 314, 239, 176);
-        Ridge("123750", "25556C", 4, 6, 271, 217, 251, 193, 223, 292, 273, 313, 341, 328, 364, 382, 354, 351, 314, 279, 273);
-        Ridge("0A233B", "14374A", 3, 15, 202, 257, 243, 277, 314, 319, 362, 350, 367, 378, 394, 401, 392, 382, 362, 320, 287);
-
-        var water = new[] { Ink("4706192D"), Ink("4C59ABBE"), Ink("6897EDE5"), Ink("80CCFFF0") };
-        for (int i = 0; i < 680; i++)
+public sealed class GlassSpectrum : FrameworkElement
+{
+    private double[]? _bands;
+    private Brush _ink=Brushes.Turquoise;
+    internal void Draw(double[]? bands,Brush ink)
+    {
+        _bands=bands;
+        _ink=ink;
+        InvalidateVisual();
+    }
+    protected override void OnRender(DrawingContext dc)
+    {
+        if(_bands is not {Length:>0} levels || ActualHeight<1 || ActualWidth<1) return;
+        double unit=ActualWidth/(levels.Length*2);
+        for(int i=0;i<levels.Length*2;i++)
         {
-            double depth = Noise(), y = shore + depth * depth * 200;
-            bool light = i < 180;
-            double x = light ? moon + (Noise() - Noise()) * (55 + depth * 90) : Noise() * width;
-            var ink = water[(light ? 2 : 0) + random.Next(2)];
-            dc.DrawRoundedRectangle(ink, null, new Rect(x, y, 2 + Noise() * (6 + depth * 22), .55 + depth * 1.1), 1, 1);
+            int index=i<levels.Length?levels.Length-i-1:i-levels.Length;
+            double h=3+Math.Clamp(levels[index],0,1)*(ActualHeight-3);
+            dc.DrawRoundedRectangle(_ink,null,new Rect(i*unit+1,(ActualHeight-h)/2,Math.Max(1,unit-3),h),3,3);
         }
-
-        // Foreground headlands frame the open water.
-        Ridge("081A2B", "071322", 3, 54, 243, 283, 312, 356, 386, 413, 438, 475, 565, 625, 547, 435, 377);
-        Ridge("050F1B", "050F1B", 5, 92, 325, 362, 417, 455, 479, 501, 557, 595, 630, 649, 642, 565, 488);
-        dc.DrawRectangle(Fade("00080F1C", "D3080F1C"), null, new Rect(0, shore, width, 201));
-        var shade = Fade("EF080F1C", "00080F1C", 0);
-        shade.GradientStops.Add(new GradientStop(C("D0080F1C"), .25));
-        shade.GradientStops.Add(new GradientStop(C("00080F1C"), .72));
-        dc.DrawRectangle(shade, null, new Rect(0, 0, width, 600));
-        dc.Pop();
-        dc.Pop();
     }
 }
